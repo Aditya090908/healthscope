@@ -36,14 +36,32 @@
 
 ## Overview
 
-The homepage is a scroll-controlled 3D Earth. Scroll or use the chapter buttons to move between the globe, provisional CDC comparisons and WHO publications. Drag the globe horizontally to rotate it. **Open dashboard** takes you to the existing tools at `#/overview`. The dashboard logo returns to the globe.
+The homepage travels from orbit to a global overview, Asia, India and Patna. Scroll in either direction or use the chapter buttons. Drag to rotate, pinch or press + and − to change scale, and select a country outline or publication marker. Search supports continents, countries and selected cities. Use **Dashboard** to reach `#/overview`. The dashboard logo returns to Earth.
 
 ### How the globe works
 
-- The browser renders an orthographic sphere using WebGL 2, with a lower-resolution Canvas fallback. The pause control stops idle motion. The page respects reduced-motion preferences.
-- The explorer checks the latest 20 WHO publications and refreshes every five minutes while the page is visible. Markers represent approximate country locations for recognized single-country report titles. They do not encode outbreak size, precise coordinates or risk. Reports without a match remain in the reader.
-- The CDC chapter loads on demand and compares published U.S. resident year-to-date fields through the displayed reporting week. Missing values retain their reporting flags. The explorer does not substitute simulated values during outages.
+- WebGL 2 reconstructs a sphere normal and geographic coordinates for each visible pixel. A single draw call blends day, night and clouds. D3 uses the same orthographic projection for outlines, labels and picking. A lower-resolution Canvas renderer handles unavailable WebGL. Geography and imagery ship with the app and require no tile service or API keys.
+- One GSAP ScrollTrigger drives the sticky stage. Lenis smooths desktop scrolling. Touch devices use native page scrolling. Reduced motion defaults to manual navigation. **Play animations** enables the timeline for this URL, also available as `?motion=on`. Use `?motion=off` for the manual view.
+- The explorer checks both feeds every five minutes while visible. A cyan marker is an approximate country location matched to a recognized country or country list in one of the latest 20 WHO titles. Unmatched reports remain in the reader. The violet Patna marker indicates a city location only. The monthly chart counts publications in this limited sample. No city health series is available.
+- CDC comparisons use published U.S. resident year-to-date fields through the displayed reporting week. Missing values retain their reporting flags. If a refresh fails, the last successful response in memory is labelled cached. The explorer never substitutes simulated values during outages.
+- Daylight imagery uses [NASA Blue Marble, July 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/). The lighting is illustrative. [Natural Earth](https://www.naturalearthdata.com/) supplies generalized geographic references. Local detail near Bihar is vector data, not street imagery. Other cities use regional context.
 - Earth imagery is a historical composite. City lights and drifting clouds are decorative. Imagery credits include [NASA Earth Observatory, Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) and the [Three.js cloud texture](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_clouds_1024.png) ([MIT license](https://github.com/mrdoob/three.js/blob/dev/LICENSE)). Country positions use the project country catalogue and Natural Earth via world-atlas. Inter is distributed under the [SIL Open Font License](public/inter-license.txt).
+
+### Rebuilding geographic references
+
+The generated JSON is included in source control. To regenerate, download the following [Natural Earth GeoJSON](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson) files into one directory, rename them as shown and run `node scripts/prepare-geography.mjs <directory>` from the repository root.
+
+| Original file | Local name |
+| --- | --- |
+| ne_110m_admin_0_countries.geojson | countries.geojson |
+| ne_10m_populated_places_simple.geojson | cities.geojson |
+| ne_10m_admin_1_states_provinces_lines.geojson | states.geojson |
+| ne_10m_urban_areas.geojson | urban.geojson |
+| ne_10m_rivers_lake_centerlines.geojson | rivers.geojson |
+
+The index includes selected major cities, capitals and Indian populated places matched to the available country outlines. Search is limited to the bundled index. The positions and boundaries are approximate.
+
+### Dashboard
 
 PULSE-19 is an interactive public-health intelligence dashboard combining a simulated epidemiological demonstration dataset with integrations for real public-health information.
 

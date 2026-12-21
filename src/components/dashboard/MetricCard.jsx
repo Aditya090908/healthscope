@@ -3,6 +3,7 @@ import useChartTheme from '../../hooks/useChartTheme.js';
 import { formatInt, formatPercent } from '../../utils/format.js';
 import { RISK_LEVELS } from '../../utils/risk.js';
 import Sparkline from '../common/Sparkline.jsx';
+import { Counter } from '../common/Reveal.jsx';
 
 const ICONS = { outbreaks: Activity, countries: Globe, cases: Users, deaths: Skull };
 
@@ -28,7 +29,7 @@ export default function MetricCard({ card }) {
         </span>
       </div>
       <div className="mt-4 flex items-end justify-between gap-3">
-        <p className="text-3xl font-semibold tabular-nums tracking-tight text-ink">{formatInt(card.value)}</p>
+        <p className="text-3xl font-semibold tabular-nums tracking-tight text-ink"><Counter value={card.value}/></p>
         <Sparkline data={card.series} color={color} width={104} height={36} label={`${card.label}, last 30 days`} />
       </div>
       <p className="mt-1 text-xs text-ink-muted">{card.detail}</p>

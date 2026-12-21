@@ -9,7 +9,7 @@ import { NAV_ITEMS } from './navigation.js';
 export default function AppShell({ route, children }) {
   return (
     <>
-      <div className="pulse-print-hide flex min-h-screen flex-col">
+      <div className="dashboard-shell pulse-print-hide flex min-h-screen flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-canvas">
           Skip to content
         </a>
@@ -17,7 +17,7 @@ export default function AppShell({ route, children }) {
         <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
             <Logo className="order-1" />
-            <nav aria-label="Primary" className="order-4 -mx-1 w-full overflow-x-auto lg:order-2 lg:mx-0 lg:w-auto lg:flex-1">
+            <nav aria-label="Primary" className="order-5 -mx-1 w-full overflow-x-auto">
               <ul className="flex min-w-max items-center gap-1 px-1 lg:px-0">
                 {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
                   const active = route.name === id;
@@ -38,7 +38,7 @@ export default function AppShell({ route, children }) {
                 })}
               </ul>
             </nav>
-            <div className="order-5 w-full md:order-2 md:ml-auto md:w-72 lg:order-3 lg:ml-0">
+            <div className="order-6 w-full md:order-2 md:ml-auto md:w-72">
               <SearchBox />
             </div>
             <div className="order-2 ml-auto flex items-center gap-2 md:order-3 md:ml-0 lg:order-4">

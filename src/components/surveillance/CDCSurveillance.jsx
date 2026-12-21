@@ -398,7 +398,7 @@ export default function CDCSurveillance() {
   }
 
   return (
-    <main className="space-y-6 text-slate-900 dark:text-slate-100">
+    <div className="surveillance space-y-6 text-slate-900 dark:text-slate-100">
 
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -906,6 +906,6 @@ export default function CDCSurveillance() {
         </a>
       </div>
 
-    </main>
+    </div>
   );
 }

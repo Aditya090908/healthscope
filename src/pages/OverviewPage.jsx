@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Reveal } from '../components/common/Reveal.jsx';
 import { Download, Printer } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { DISEASE_BY_ID } from '../data/diseases.js';
@@ -64,11 +65,11 @@ export default function OverviewPage() {
         <DataStatusBar />
       </PageHeader>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Reveal className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {metricCards.map((card) => (
           <MetricCard key={card.id} card={card} />
         ))}
-      </div>
+      </Reveal>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Card className="overflow-hidden xl:col-span-2">

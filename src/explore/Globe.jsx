@@ -1,199 +1,156 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createEarth, project } from './earth.js';
+import { cartographer, loadDetail } from './cartography.js';
+import { advance, clamp, destination, wrap } from './camera.js';
+import { latestByLocation, patna, stages } from './places.js';
 
-const mix = (a,b,t) => a+(b-a)*t;
-const clamp = value => Math.max(0, Math.min(1, value));
-
-function cameraAt(w, h, progress, offset, focus, travel) {
-  const portrait = w <= 800 && h > w;
-  const step = clamp(progress);
-  const zoom = step*step*(3-2*step);
-  const end = clamp(progress-1);
-  const [lon,lat] = focus || [69,12];
-  const radius = Math.min(.352*w,.53*h);
-  // Hold the illuminated limb clear of the text as the camera moves closer.
-  const heroX = Math.max(.78*w,.47*w+radius) + .62*radius*travel;
-  const heroY = .628*h + .225*h*travel;
-  return {
-    x: portrait ? mix(.58,.5,zoom)*w : mix(heroX,.735*w,zoom),
-    y: portrait ? mix(.83,.27,zoom)*h : mix(heroY,.5*h,zoom),
-    r: portrait ? mix(Math.min(.655*w,.31*h), Math.min(.41*w,.17*h),zoom)
-      : mix(radius*(1+travel*.73), Math.min(.25*w,.39*h),zoom),
-    lon: mix(mix(57+travel*30,260,step),lon+360,end)+offset,
-    lat: mix(mix(21-travel*18,38,zoom),lat,end),
-  };
-}
-
-// Illustration only. The decorative filaments have no country hit targets.
-// Only the interactive DOM markers below are sourced from reports.
-function Arcs() {
-  return <div className="network" aria-hidden="true">
-    <svg viewBox="-500 -500 1000 1000" fill="none">
-      <defs>
-        <linearGradient id="orbital-thread" x1="0" x2="1" y1="0" y2=".4">
-          <stop stopColor="#32bffa" stopOpacity=".15"/><stop offset=".52" stopColor="#b7faff"/><stop offset="1" stopColor="#34cbff" stopOpacity=".23"/>
-        </linearGradient>
-      </defs>
-      <g stroke="url(#orbital-thread)" strokeWidth="1">
-        <path d="M-372 -142 Q-160 -636 252 -116" />
-        <path d="M-250 96 Q-230 -544 60 -228 T412 49" />
-        <path d="M-401 -131 Q-525 220 99 184" />
-        <path d="M-146 -207 Q53 -545 370 -250" />
-        <path d="M-324 -255 Q-503 -373 -469 -84 T-188 225" />
-        <path d="M33 75 Q498 -548 436 -40" />
-      </g>
-      <path d="M-411 148 Q-20 -373 310 159" stroke="#99a0ff" strokeOpacity=".56" strokeWidth="1" />
-    </svg>
-  </div>;
-}
-
-export default function Globe({ progress, travel, reports, selected, onSelect, paused, reduced, chapter }) {
-  const surface = useRef(null);
-  const gpu = useRef(null);
-  const cpu = useRef(null);
-  const controls = useRef({});
-  const motion = useRef({ offset: 0, drag: null });
-  const [failure, setFailure] = useState(false);
-  const [generation, setGeneration] = useState(0);
-  const [seen, setSeen] = useState(!reduced);
-  useEffect(() => {
-    if (seen) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setSeen(true);
-    },{rootMargin:'200px'});
-    observer.observe(surface.current);
-    return () => observer.disconnect();
-  }, [seen]);
-  const pins = new Map();
-  for (const report of reports) {
-    if (report.place && !pins.has(report.place.name)) pins.set(report.place.name, report);
-  }
-
-  useEffect(() => {
-    if (!motion.current.drag && (controls.current.chapter !== chapter ||
-        (chapter === 2 && controls.current.selected?.id !== selected?.id))) {
-      motion.current.offset = 0;
-    }
-    controls.current = { selected, paused, reduced, chapter };
-  }, [selected, chapter, paused, reduced]);
-
-  useEffect(() => {
-    if (!seen) return;
-    const root = surface.current;
-    const network = root.querySelector('.network');
-    let frame, renderer, disposed = false, last = 0, time = 0, dirty = true;
-    const resizeObserver = new ResizeObserver(() => {dirty = true;});
-    resizeObserver.observe(root);
-    const mutations = new MutationObserver(() => {dirty = true;});
-    mutations.observe(root,{childList:true});
-    let position = reduced ? chapter : progress.current, offset = 0, previous, lastFocus;
-    let focusLon, focusLat;
-    function render(now) {
-      if (disposed) return;
-      frame = requestAnimationFrame(render);
-      const { selected, paused, reduced, chapter } = controls.current;
-      const control = motion.current;
-      const goal = reduced ? chapter : progress.current;
-      const path = travel.current;
-      const moving = previous?.path !== path || Math.abs(position-goal) > .0001 || Math.abs(control.offset-offset) > .01;
-      if (!dirty && previous && !moving && !control.drag && !focusLon && selected === lastFocus &&
-          (paused || reduced || !renderer.gpu)) return;
-      const dt = Math.min(now-last,100);
-      if (dt < (renderer.gpu ? moving ? 12 : 40 : 50)) return;
-      last = now;
-      const ease = reduced ? 1 : 1-Math.exp(-dt/78);
-      position = Math.abs(goal-position)<.0001 ? goal : mix(position,goal,ease);
-      offset = Math.abs(control.offset-offset) < .01 ? control.offset : mix(offset,control.offset,control.drag ? 1 : ease);
-      if (!paused && !reduced && !control.drag && !document.hidden && renderer.gpu) time += dt;
-      dirty = false;
-      const w = root.clientWidth, h = root.clientHeight;
-      const target = cameraAt(w,h,position,offset,selected?.place?.coords,path);
-      if (position > 1.99 && !moving && !control.drag && previous && lastFocus !== selected) {
-        focusLon = previous.lon;
-        focusLat = previous.lat;
-      }
-      lastFocus = selected;
-      if (focusLon != null && position > 1.99 && !control.drag && !moving) {
-        const delta = (target.lon-focusLon+540)%360-180;
-        focusLon += delta*ease;
-        focusLat = mix(focusLat,target.lat,ease);
-        target.lon = focusLon;
-        target.lat = focusLat;
-        if (Math.abs(delta)<.03 && Math.abs(focusLat-target.lat)<.03) focusLon = null;
-      } else focusLon = null;
-      // Small idle drift leaves the initial region in view.
-      if (renderer.gpu) target.lon += Math.sin(time/19000) * 3 * (1-clamp(position));
-      const {canvas} = renderer;
-      const scale = renderer.gpu ? Math.min(devicePixelRatio, reduced ? 1.6 : 1.35, 2000/w, 1350/h) : Math.min(880/w,760/h);
-      const width = Math.round(w*scale), height = Math.round(h*scale);
-      const resize = width !== canvas.width || height !== canvas.height;
-      if (resize) { canvas.width = width; canvas.height = height; }
-      if (resize || !previous || previous.x !== target.x || previous.y !== target.y ||
-          previous.lon !== target.lon || previous.lat !== target.lat ||
-          previous.r !== target.r || previous.time !== time) {
-        renderer.draw(target,scale,time);
-        previous = { ...target, time, path };
-        if (network) {
-          network.style.transform = 'translate3d('+target.x+'px,'+target.y+'px,0) translate(-50%,-50%) scale('+target.r/500+') rotate('+(-offset*.15-path*9)+'deg)';
-          network.style.opacity = (1-clamp(position*2))*(.56+.35*clamp(path*3)-.45*clamp((path-.64)*3));
-        }
-      }
-      for (const pin of root.querySelectorAll('[data-lon]')) {
-        const point = project([Number(pin.dataset.lon),Number(pin.dataset.lat)],target);
-        const rail = Math.max(64, h*.095);
-        const show = point.visible && point.y>rail+12 && point.y<h-rail-12 && point.x>18 && point.x<w-18 &&
-          (w<=800 && h>w ? (position>.6 ? point.y<h*.44 : point.y>h*.535) : point.x>w*.50);
-        pin.hidden = !show;
-        if (show) pin.style.transform = 'translate3d('+point.x+'px,'+point.y+'px,0) translate(-50%,-50%)';
-      }
-    }
-    const controller = new AbortController();
-    createEarth(gpu.current,cpu.current,controller.signal).then(result => {
-      if (disposed) { result.dispose(); return; }
-      renderer = result;
-      result.canvas.hidden = false;
-      setFailure(false);
-      frame = requestAnimationFrame(render);
-    }).catch(() => { if (!disposed) setFailure(true); });
-    return () => {
-      disposed = true;
-      mutations.disconnect();
-      resizeObserver.disconnect();
-      controller.abort();
-      cancelAnimationFrame(frame);
-      renderer?.dispose();
+export default function Globe({playhead,step,focus,reports,select,enabled,controller}) {
+  const host=useRef(null), gpu=useRef(null), cpu=useRef(null), layer=useRef(null);
+  const controls=useRef({}), actions=useRef({});
+  const [ready,setReady]=useState(0);
+  const [error,setError]=useState(false);
+  const pins=latestByLocation(reports);
+  useLayoutEffect(()=>{
+    controls.current={step,focus,enabled,select};
+    actions.current.invalidate?.();
+  });
+  useEffect(()=>{
+    const root=host.current;
+    const abort=new AbortController();
+    const map=cartographer(layer.current);
+    let renderer, camera, last=0, frame=0, clock=0, visible=false, dirty=true;
+    let lastT=-1, previousFocus, cursor, idle=0, pixelCap=1.45, slowFrames=0;
+    const offset={lon:0,lat:0,scale:1};
+    const reset=()=>Object.assign(offset,{lon:0,lat:0,scale:1});
+    const invalidate=()=>{dirty=true; if(visible&&renderer&&!frame)frame=requestAnimationFrame(draw);};
+    const visibleObserver=new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      if(visible)invalidate();
+      else {cancelAnimationFrame(frame);frame=0;}
+    });
+    visibleObserver.observe(root);
+    const sizeObserver=new ResizeObserver(invalidate);
+    sizeObserver.observe(root);
+    const zoom=amount=>{
+      const ratio=amount>0?1.52:1/1.52;
+      offset.scale=clamp(offset.scale*ratio,.006,98);
+      invalidate();
     };
-  }, [progress, travel, generation, seen, reduced]);
+    const api={invalidate,zoom,reset:()=>{reset();idle=0;invalidate();}};
+    controller.current=actions.current=api;
+    const pinElements=()=>root.querySelectorAll('[data-lon]');
+    let detailRequested=false;
+    function draw(now) {
+      frame=0;
+      if(!visible || abort.signal.aborted || !renderer)return;
+      const {step,focus,enabled}=controls.current;
+      const t=enabled?playhead.current:step;
+      const elapsed=now-last;
+      const changed=t!==lastT || focus!==previousFocus;
+      const idleMotion=renderer.gpu&&enabled&&t<1.8&&!focus&&!cursor;
+      if(!changed && !dirty && idleMotion && elapsed<38){frame=requestAnimationFrame(draw);return;}
+      if(changed && lastT>=0 && (focus!==previousFocus || Math.floor(lastT+.5)!==Math.floor(t+.5)))reset();
+      if(!renderer.gpu && elapsed<48 && enabled){frame=requestAnimationFrame(draw);return;}
+      const dt=Math.min(80,elapsed);
+      if(elapsed>38 && elapsed<160 && changed && ++slowFrames>9){pixelCap=Math.max(.82,pixelCap-.18);slowFrames=0;}
+      last=now; lastT=t; previousFocus=focus;
+      if(idleMotion){clock+=dt; idle+=dt/1600;}
+      const w=root.clientWidth,h=root.clientHeight;
+      const goal=destination(w,h,t,focus,idle);
+      goal.w=w;goal.h=h;
+      goal.lon=wrap(goal.lon+offset.lon);
+      goal.lat=clamp(goal.lat+offset.lat,-88,88);
+      goal.r=clamp(goal.r*offset.scale,Math.min(w,h)*.21,Math.min(w,h)*70);
+      const next=advance(camera,goal,dt,!enabled||!!cursor);
+      const moving=next!==goal;
+      const changedCamera= !camera || ['x','y','r','lon','lat','w','h'].some(k=>next[k]!==camera[k]);
+      camera=next;
+      if(!detailRequested && camera.r/Math.min(w,h)>1.35){
+        detailRequested=true;
+        loadDetail(invalidate);
+      }
+      if(dirty||changedCamera||idleMotion||changed){
+        const scale=renderer.gpu?Math.min(devicePixelRatio,pixelCap,1880/w,1440/h):Math.min(820/w,730/h);
+        const {canvas}=renderer;
+        if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
+          canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+        }
+        renderer.draw(camera,scale,clock);
+        const strength=focus?1:clamp((t-1.35)*2.1);
+        map.draw(camera,Math.min(1.55,devicePixelRatio),focus||stages[step],strength);
+        const mobile=w<=800 && h>w;
+        for(const pin of pinElements()){
+          const p=project([+pin.dataset.lon,+pin.dataset.lat],camera);
+          const show=!!strength && p.visible && p.y>h*.12 && p.y<h*.87 && p.x>18 && p.x<w-18 &&
+            (mobile?p.y<h*.51:p.x>w*.404) && (!pin.dataset.city || (focus?focus===patna||focus.name==='India':step>=4));
+          pin.hidden=!show;
+          if(show){
+            pin.style.opacity=String(strength);
+            pin.style.transform='translate3d('+p.x+'px,'+p.y+'px,0) translate(-50%,-50%)';
+          }
+        }
+        root.dataset.camera=[next.lon,next.lat,next.r].map(v=>v.toFixed(3)).join(',');
+        dirty=false;
+      }
+      if(moving||idleMotion)frame=requestAnimationFrame(draw);
+    }
+    createEarth(gpu.current,cpu.current,abort.signal,setReady).then(result=>{
+      if(abort.signal.aborted){result.dispose();return;}
+      renderer=result;renderer.canvas.hidden=false;setReady(3);invalidate();
+    }).catch(()=>{if(!abort.signal.aborted)setError(true);});
+    const pointers=new Map();
+    const distance=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
+    function down(e){
+      if(!camera||e.button!==0||e.target.closest('button'))return;
+      root.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      cursor={x:e.clientX,y:e.clientY,moved:pointers.size>1};
+    }
+    function move(e){
+      if(!camera||!pointers.has(e.pointerId))return;
+      const old=pointers.get(e.pointerId);
+      const before=pointers.size===2?distance():0;
+      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(before>0)offset.scale=clamp(offset.scale*distance()/before,.006,98);
+      else {
+        const k=57.296/camera.r;
+        offset.lon-=(e.clientX-old.x)*k/Math.max(.25,Math.cos(camera.lat*Math.PI/180));
+        offset.lat+=(e.clientY-old.y)*k;
+      }
+      if(Math.hypot(cursor.x-e.clientX,cursor.y-e.clientY)>4)cursor.moved=true;
+      invalidate();
+    }
+    function up(e){
+      if(!pointers.delete(e.pointerId))return;
+      if(cursor&&!cursor.moved&&e.type==='pointerup'){
+        const box=root.getBoundingClientRect();
+        const place=map.hit(e.clientX-box.left,e.clientY-box.top,camera);
+        if(place)controls.current.select(place);
+      }
+      if(!pointers.size)cursor=null;
+      invalidate();
+    }
+    const bindings={pointerdown:down,pointermove:move,pointerup:up,pointercancel:up,lostpointercapture:up};
+    for(const [key,fn] of Object.entries(bindings))root.addEventListener(key,fn);
+    return ()=>{
+      abort.abort();cancelAnimationFrame(frame);
+      visibleObserver.disconnect();sizeObserver.disconnect();
+      controller.current=null;actions.current={};renderer?.dispose();
+      for(const [key,fn] of Object.entries(bindings))root.removeEventListener(key,fn);
+    };
+  },[playhead,controller]);
 
-  function startDrag(e) {
-    if (e.target.closest('button,a') || e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    motion.current.drag = { x:e.clientX, offset:motion.current.offset };
-  }
-  function drag(e) {
-    const state = motion.current;
-    if (state.drag) state.offset = state.drag.offset + (state.drag.x-e.clientX)*155/Math.min(900,innerWidth);
-  }
-
-  return (
-    <div className="globe" ref={surface} onPointerDown={startDrag} onPointerMove={drag}
-      onLostPointerCapture={() => { motion.current.drag = null; }}>
-      <canvas hidden ref={gpu} aria-hidden="true" onWebglContextLost={e => {e.preventDefault();setFailure(true);}}
-        onWebglContextRestored={() => setGeneration(n => n+1)} />
-      <canvas hidden ref={cpu} aria-hidden="true" />
-      {!failure && <Arcs />}
-      {failure && <div className="earth-fallback" />}
-      {!failure && seen && (chapter === 1 ? (
-        <a href="#/surveillance" className="geo-pin" aria-label="U.S. CDC surveillance" data-lon="-98.6" data-lat="39.8">
-          <span>U.S. Residents</span>
-        </a>
-      ) : [...pins.values()].map(({place,id}) => (
-        <button key={place.name} type="button" className="geo-pin" aria-label={'WHO report for '+place.name}
-          data-active={chapter === 2 && selected?.place?.name === place.name}
-          data-lon={place.coords[0]} data-lat={place.coords[1]}
-          onClick={() => onSelect(id)}><span>{place.name}</span>
-        </button>
-      )))}
-    </div>
-  );
+  return <div className="planet" ref={host} aria-label="Interactive Earth. Drag to rotate or select a place using search." role="group">
+    <canvas hidden ref={gpu} aria-hidden="true" onWebglContextLost={()=>setError(true)}/>
+    <canvas hidden ref={cpu} aria-hidden="true"/>
+    {error && <div className="planet-backup" role="img" aria-label="Earth at night · interactive texture unavailable" />}
+    <canvas ref={layer} className="geo-overlay" aria-hidden="true"/>
+    {ready<3 && !error && <progress max="3" value={ready} aria-label="Loading Earth textures"/>}
+    {pins.map(({place,report})=><button hidden key={place.name} className="pin" data-lon={place.coords[0]} data-lat={place.coords[1]}
+      aria-label={'WHO report for '+place.name} onClick={()=>select(place)}>
+      <span>{report.title}</span>
+    </button>)}
+    <button hidden data-city="true" className="pin city-pin" data-lon={patna.coords[0]} data-lat={patna.coords[1]}
+      aria-label="Explore Patna, Bihar, India" onClick={()=>select(patna)}><span>Patna · City location</span></button>
+  </div>;
 }

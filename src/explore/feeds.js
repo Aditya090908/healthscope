@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchWhoReports } from '../services/whoApi.js';
 import { fetchLatestCDCSurveillance } from '../services/cdcApi.js';
-import locations from './locations.json';
+import { countryByName } from './places.js';
 
 // Keys are exact location suffixes in WHO headlines. Ambiguous and regional
 // reports remain in the list and never acquire an inferred outbreak location.
@@ -19,17 +19,22 @@ const aliases = {
   'United Republic of Tanzania': 'Tanzania',
   'United Kingdom of Great Britain and Northern Ireland': 'United Kingdom',
 };
-const countries = new Map([...Object.keys(locations).map(name => [name, name]), ...Object.entries(aliases)]
+const countries = new Map([...Object.keys(countryByName).map(name => [name, name]), ...Object.entries(aliases)]
   .map(([key, name]) => [key.toLowerCase(), name]));
 
 export function locate(title) {
-  // The first hyphen can be part of a disease name (e.g. COVID-19).
-  for (const match of title.matchAll(/[-–—]/g)) {
-    const suffix = title.slice(match.index + 1).trim().replace(/\.$/, '').toLowerCase();
-    const name = countries.get(suffix) || countries.get(suffix.replace(/^the /, ''));
-    if (name) return { name, coords: locations[name] };
+  // Accept only an entire recognized country list, never substring matches
+  // such as Niger in Nigeria. Preserve regional publications without a pin.
+  const separators=[...(title||'').matchAll(/[-–—]/g)];
+  const comma=title?.match(/,/);
+  if(comma && !separators.some(m=>m.index<comma.index))separators.unshift(comma);
+  for (const match of separators) {
+    const suffix = title.slice(match.index+1).trim().replace(/\.$/,'').toLowerCase();
+    const lookup = text => countries.get(text) || countries.get(text.replace(/^the /,''));
+    const names=lookup(suffix)?[lookup(suffix)]:suffix.split(/,\s*(?:and )?| and /).map(lookup);
+    if(names.every(name=>countryByName[name])) return [...new Set(names)].map(name=>countryByName[name]);
   }
-  return null;
+  return [];
 }
 
 export async function whoData(signal) {
@@ -39,7 +44,9 @@ export async function whoData(signal) {
     title: report.title,
     date: report.publication_date,
     url: report.source_url,
-    place: locate(report.title),
+    places: locate(report.title),
+    modified: report.last_modified,
+    summary: report.summary || report.overview || '',
   }));
 }
 
@@ -47,7 +54,7 @@ export async function cdcData(signal) {
   const result = await fetchLatestCDCSurveillance(signal);
   // Use the published aggregate. Regional rows overlap individual states.
   const rows = result.records.filter(row => row.reporting_area === 'U.S. Residents');
-  return { rows, week: result.reporting_week, year: Number(result.reporting_year), complete: result.pagination?.complete };
+  return { rows, fetched: result.fetched_at, week: result.reporting_week, year: Number(result.reporting_year), complete: result.pagination?.complete };
 }
 
 const interval = 5 * 60 * 1000;

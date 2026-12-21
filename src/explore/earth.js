@@ -24,7 +24,9 @@ const fragment = `#version 300 es
 precision highp float;
 uniform vec3 sphere;
 uniform vec2 angle;
+uniform sampler2D daylight;
 uniform sampler2D night;
+uniform float magnification;
 uniform sampler2D clouds;
 uniform float drift;
 out vec4 color;
@@ -45,24 +47,31 @@ void main() {
   float s = sin(angle.y), c = cos(angle.y);
   vec2 uv = vec2(.5 + (atan(p.x, z*c-p.y*s)+angle.x)/(2.*PI),
                  .5 - asin(clamp(p.y*c+z*s, -1., 1.))/PI);
+  // The sphere normal drives the terminator. The sun is artistic, not
+  // a real-time astronomical model. Cartographic detail takes over up close.
+  float diffuse = dot(vec3(p,z),normalize(vec3(-.82,.72,-.12)));
+  float lit = smoothstep(-.14,.23,diffuse);
+  float nearMap = smoothstep(1.1,3.,magnification);
+  float street = smoothstep(5.,24.,magnification);
   vec3 raw = textureLod(night, uv, 0.).rgb;
-  float light = max(0., raw.r - .09 - raw.b*.25);
-  float glow = max(0., textureLod(night, uv, 2.2).r - .16);
-  vec3 surface = vec3(.08,.53,1.) * raw.b * (.5+sun);
-  vec3 earth = surface + vec3(.012,.032,.059);
-  earth += vec3(.13,.79,1.) * (light*1.88+glow*1.54);
-  earth += vec3(.87,.81,.75)*smoothstep(.33,.85,light);
-  float cloud = textureLod(clouds, uv + vec2(drift,0.), 0.).r;
-  float detail = textureLod(clouds, uv*3. + vec2(drift, .12), 0.).r;
-  earth += vec3(.54,.81,1.)*cloud*(.12 + sun*sun*.75)*(.64+detail*1.4);
-  // Ten degree graticule, softened at grazing angles.
-  vec2 grid = uv * vec2(36.,18.);
-  vec2 line = abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(.0001));
-  earth += vec3(.012,.089,.13) * (1.-smoothstep(.0,.85,min(line.x,line.y))) * smoothstep(.15,.45,z);
-  earth *= .46 + .62*sun;
-  earth += halo * (.48*exp(-z*3.) + 1.27*exp(-z*11.));
-  earth += sun * vec3(.63,.81,1.) * exp(-z*23.);
-  color = vec4(earth, 1.);
+  vec3 surface = textureLod(daylight,uv,0.).rgb;
+  vec3 day = pow(surface,vec3(.84))*vec3(.81,.99,1.12) + vec3(.014,.08,.15);
+  float lights = max(0., raw.r-.085-raw.b*.22);
+  float glow = max(0.,textureLod(night,uv,2.).r-.15);
+  vec3 dark = raw.b*vec3(.14,.33,.63)+vec3(.002,.012,.034);
+  dark += vec3(1.,.65,.24)*(lights*1.65+glow*1.26)+vec3(.6,.38,.13)*smoothstep(.26,.72,lights);
+  vec3 earth = mix(dark,day*(.45+.66*max(0.,diffuse)),lit);
+  float cloud = textureLod(clouds,uv+vec2(drift,0.),0.).r;
+  float detail = textureLod(clouds,uv*3. + vec2(drift,.12),0.).r;
+  earth += vec3(.76,.88,1.)*cloud*(.11+.84*lit)*(.66+detail);
+  earth += halo*(.45*exp(-z*3.) + 1.23*exp(-z*11.));
+  earth += sun*vec3(.64,.84,1.)*exp(-z*22.);
+  vec3 atlas = mix(day*vec3(.36,.49,.66), vec3(.024,.079,.135),street*.94);
+  earth = mix(earth,atlas,nearMap);
+  vec2 grid = uv*vec2(36.,18.)*(street>.8?10.:1.);
+  vec2 line=abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(.00001));
+  earth += vec3(.009,.043,.064)*(1.-smoothstep(.0,.85,min(line.x,line.y)))*nearMap;
+  color = vec4(earth,1.);
 }`;
 
 function renderer(gl, textures) {
@@ -91,9 +100,10 @@ function renderer(gl, textures) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.generateMipmap(gl.TEXTURE_2D);
-    gl.uniform1i(uniform(i ? 'clouds' : 'night'), i);
+    gl.uniform1i(uniform(['night','clouds','daylight'][i]), i);
     return map;
   });
+  const magnification = uniform('magnification');
   const sphere = uniform('sphere'), angle = uniform('angle'), drift = uniform('drift');
   return {
     draw(camera, scale, time) {
@@ -101,6 +111,7 @@ function renderer(gl, textures) {
       gl.viewport(0, 0, width, height);
       gl.uniform3f(sphere, camera.x*scale, height-camera.y*scale, camera.r*scale);
       gl.uniform2f(angle, camera.lon*rad, camera.lat*rad);
+      gl.uniform1f(magnification,camera.r / Math.min(camera.w,camera.h));
       gl.uniform1f(drift, time / 1600000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
@@ -149,22 +160,24 @@ function software(canvas, image) {
   };
 }
 
-export async function createEarth(canvas, fallback, signal) {
+export async function createEarth(canvas, fallback, signal, progress) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false });
   const small = !gl || innerWidth < 700 || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096;
+  let ready = 0;
   const load = async file => {
     const image = new Image();
     image.src = import.meta.env.BASE_URL + file + '.webp';
     await image.decode();
+    if (!signal.aborted) progress(++ready);
     return image;
   };
   const night = await load(small ? 'earth-small' : 'earth-night');
   signal.throwIfAborted();
   if (gl) {
     try {
-      const clouds = await load('clouds');
+      const [clouds,day] = await Promise.all([load('clouds'),load(small?'day-small':'day')]);
       signal.throwIfAborted();
-      const gpu = renderer(gl, [night, clouds]);
+      const gpu = renderer(gl, [night, clouds, day]);
       return { ...gpu, canvas, gpu: true };
     } catch (e) {
       signal.throwIfAborted();
