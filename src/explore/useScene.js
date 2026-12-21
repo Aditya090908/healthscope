@@ -4,26 +4,26 @@ import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+import { itinerary,sceneAt } from './journey.js';
+
 gsap.registerPlugin(ScrollTrigger);
 export const duration=5.45;
 export function useJourney(root,motion,whoTime,cdcTime) {
   const [step,setStep]=useState(0);
-  const [focus,setFocus]=useState(null);
+  const [route,setRoute]=useState(()=>itinerary());
+  const active=useRef(route),seek=useRef(null),timeline=useRef(null);
   const [nav,setNav]=useState('Globe');
   const playhead=useRef(0), controller=useRef(null), lenis=useRef(null);
-  const manual=useRef(null), refresh=useRef(null);
+  const refresh=useRef(null);
   const {enabled,mobile}=motion;
   useLayoutEffect(()=>{
     const page=root.current;
     const host=page.querySelector('.journey');
     const meter=page.querySelector('.journey-meter');
-    const anchors=[...page.querySelectorAll('[data-section]')];
-    let top=0, bottom=0, total=0, stops=[], raf, tick, destroyed=false;
+    let total=0, stops=[], raf, tick, destroyed=false;
     function measure() {
-      top=host.offsetTop;
-      bottom=host.offsetHeight-host.querySelector('.stage').offsetHeight;
       total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
-      stops=anchors.map(el=>[el.getBoundingClientRect().top+scrollY,el.dataset.section]);
+      stops=[...page.querySelectorAll('[data-section]')].map(el=>[el.getBoundingClientRect().top+scrollY,el.dataset.section]);
       update();
     }
     function update(){
@@ -31,9 +31,6 @@ export function useJourney(root,motion,whoTime,cdcTime) {
       page.classList.toggle('is-scrolled',y>24);
       meter.style.transform='scaleX('+Math.min(1,y/total)+')';
       setNav(stops.filter(([at])=>at<=y+innerHeight*.42).at(-1)?.[1]||'Globe');
-      if(manual.current!==null&&Math.abs(y-manual.current)>100 && y<=top+bottom){
-        manual.current=null;setFocus(null);
-      }
     }
     function schedule(){
       if(destroyed||raf)return;
@@ -54,18 +51,19 @@ export function useJourney(root,motion,whoTime,cdcTime) {
       }
       const camera={t:0};
       const sync=t=>{
-        playhead.current=t;
-        setStep(t>=1.46 && t<1.5 ? 2 : Math.min(5,Math.round(t)));
+        playhead.current=Math.min(t,active.current.last);
+        setStep(sceneAt(t,active.current));
         controller.current?.invalidate();
       };
       const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
-        trigger:host,start:'top top',end:'bottom bottom',scrub:mobile?.5:.65,
+        trigger:host,start:'top top',end:()=>'+='+host.querySelector('.stage').offsetHeight*duration,scrub:mobile?.5:.65,
         id:'earth-journey',
         onRefresh:self=>{
           host.dataset.scrollRange=Math.round(self.end-self.start);
           sync(self.progress*duration);
         }
       }});
+      timeline.current=tl;
       tl.to(camera,{t:duration,duration,onUpdate:()=>sync(camera.t)},0)
        .to('.star-layer',{scale:1.23,yPercent:-6,xPercent:-4,duration:3},0)
        .to('.haze-a',{xPercent:47,yPercent:22,scale:1.52,opacity:0,duration:.83},0)
@@ -76,7 +74,7 @@ export function useJourney(root,motion,whoTime,cdcTime) {
        .to('.second-title',{opacity:0,yPercent:-24,duration:.29},1.2);
       if(scrollY<innerHeight*.25) {
         gsap.from('.opening .glyph',{opacity:0,yPercent:105,duration:.8,stagger:.023,ease:'power3.out'});
-        gsap.from('.opening .eyebrow, .opening .actions',{opacity:0,y:17,duration:.8,stagger:.08,ease:'power3.out'});
+        gsap.from('.opening .eyebrow, .opening .standfirst, .opening .actions',{opacity:0,y:17,duration:.8,stagger:.08,ease:'power3.out'});
       }
     },page);
     measure();
@@ -92,7 +90,7 @@ export function useJourney(root,motion,whoTime,cdcTime) {
       window.removeEventListener('scroll',update);
       if(tick)gsap.ticker.remove(tick);
       lenis.current?.destroy();lenis.current=null;
-      ctx.revert();refresh.current=null;
+      ctx.revert();refresh.current=null;timeline.current=null;
       delete host.dataset.scrollRange;
     };
   },[root,enabled,mobile]);
@@ -101,20 +99,43 @@ export function useJourney(root,motion,whoTime,cdcTime) {
     if(lenis.current)lenis.current.scrollTo(y,{duration:1.28,immediate:instant,force:true});
     else window.scrollTo({top:y,behavior:!enabled||instant?'instant':'smooth'});
   };
-  function go(i) {
-    const host=root.current.querySelector('.journey');
-    const distance=host.offsetHeight-host.querySelector('.stage').offsetHeight;
-    setFocus(null);manual.current=null;controller.current?.reset();
-    if(!enabled){setStep(i);playhead.current=i;}
-    scroll(enabled?distance*i/duration:0);
-  }
-  function select(place) {
-    const stage=root.current.querySelector('.journey');
-    if(scrollY>stage.offsetHeight-stage.querySelector('.stage').offsetHeight+10)scroll(0,true);
-    else if(lenis.current)scroll(scrollY,true);
-    manual.current=scrollY;
+  // Replace the path atomically. Jump the document to the new chapter and
+  // finish the previous scrub, leaving the globe renderer to ease the flight.
+  useLayoutEffect(()=>{
+    active.current=route;
+    const target=seek.current;
+    if(target===null)return;
+    seek.current=null;
+    const height=root.current.querySelector('.stage').offsetHeight;
+    const tl=timeline.current;
+    lenis.current?.resize();
+    tl?.scrollTrigger.refresh();
+    scroll(enabled?target*height:0,true);
+    if(tl){
+      ScrollTrigger.update();
+      tl.scrollTrigger.getTween()?.progress(1);
+      tl.totalProgress(target/duration);
+    }
+    playhead.current=target;
+    setStep(target);
+    refresh.current?.();
     controller.current?.reset();
-    setFocus(place);
+  },[route,enabled]);
+  function select(place,chapter){
+    const next=itinerary(place);
+    seek.current=chapter??(place.kind==='City'?5:place.kind==='Continent'?3:2);
+    setRoute(next);
+  }
+  function go(i) {
+    if(i===0||i===2){
+      if(route.scope||scrollY>root.current.querySelector('.journey').offsetHeight){
+        select(null,i);return;
+      }
+    }
+    const target=Math.max(0,Math.min(i,route.last));
+    controller.current?.reset();
+    if(!enabled){setStep(target);playhead.current=target;}
+    scroll(enabled?root.current.querySelector('.stage').offsetHeight*target:0);
   }
   function section(id){
     const target=root.current.querySelector('#'+id);
@@ -123,13 +144,12 @@ export function useJourney(root,motion,whoTime,cdcTime) {
   function pageHeader(){return root.current.querySelector('.site-nav').offsetHeight;}
   function toggle(){
     if(nav==='Globe'){
-      scroll(0,true);
-      setFocus(null);
-      if(!enabled){setStep(0);playhead.current=0;}
+      seek.current=step;
+      setRoute({...route});
     }
     motion.toggle();
   }
-  return {step,focus,go,select,section,nav,playhead,controller,toggle};
+  return {step,route,go,select,section,nav,playhead,controller,toggle};
 }
 
 export function usePointer(root,enabled){

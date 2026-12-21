@@ -36,7 +36,7 @@ void main() {
   vec2 p = (gl_FragCoord.xy - sphere.xy) / sphere.z;
   float d = length(p);
   float sun = clamp(.44 + dot(p, vec2(-.37,.58)), .07, 1.);
-  vec3 halo = mix(vec3(.31,.19,.92),vec3(.01,.72,1.),smoothstep(-.65,.65,p.y-p.x*.6))*sun;
+  vec3 halo = mix(vec3(.35,.42,.57),vec3(.52,.78,.94),smoothstep(-.65,.65,p.y-p.x*.6))*sun;
   if (d >= 1.) {
     float edge = (d-1.) * min(sphere.z, 850.);
     float aura = exp(-edge*.036)*.45 + exp(-edge*.28)*.86;
@@ -51,26 +51,26 @@ void main() {
   // a real-time astronomical model. Cartographic detail takes over up close.
   float diffuse = dot(vec3(p,z),normalize(vec3(-.82,.72,-.12)));
   float lit = smoothstep(-.14,.23,diffuse);
-  float nearMap = smoothstep(1.1,3.,magnification);
-  float street = smoothstep(5.,24.,magnification);
+  float nearMap = smoothstep(.78,2.25,magnification);
+  float street = smoothstep(3.,14.,magnification);
   vec3 raw = textureLod(night, uv, 0.).rgb;
   vec3 surface = textureLod(daylight,uv,0.).rgb;
-  vec3 day = pow(surface,vec3(.84))*vec3(.81,.99,1.12) + vec3(.014,.08,.15);
+  vec3 day = pow(surface,vec3(.84))*vec3(1.06,1.01,.97) + vec3(.028,.06,.086);
   float lights = max(0., raw.r-.085-raw.b*.22);
   float glow = max(0.,textureLod(night,uv,2.).r-.15);
   vec3 dark = raw.b*vec3(.14,.33,.63)+vec3(.002,.012,.034);
   dark += vec3(1.,.65,.24)*(lights*1.65+glow*1.26)+vec3(.6,.38,.13)*smoothstep(.26,.72,lights);
-  vec3 earth = mix(dark,day*(.45+.66*max(0.,diffuse)),lit);
+  vec3 earth = mix(dark,day*(.60+.60*max(0.,diffuse)),lit);
   float cloud = textureLod(clouds,uv+vec2(drift,0.),0.).r;
   float detail = textureLod(clouds,uv*3. + vec2(drift,.12),0.).r;
   earth += vec3(.76,.88,1.)*cloud*(.11+.84*lit)*(.66+detail);
   earth += halo*(.45*exp(-z*3.) + 1.23*exp(-z*11.));
   earth += sun*vec3(.64,.84,1.)*exp(-z*22.);
-  vec3 atlas = mix(day*vec3(.36,.49,.66), vec3(.024,.079,.135),street*.94);
+  vec3 atlas = mix(day*vec3(.62,.69,.7), vec3(.065,.145,.145),street*.94);
   earth = mix(earth,atlas,nearMap);
   vec2 grid = uv*vec2(36.,18.)*(street>.8?10.:1.);
   vec2 line=abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(.00001));
-  earth += vec3(.009,.043,.064)*(1.-smoothstep(.0,.85,min(line.x,line.y)))*nearMap;
+  earth += vec3(.037,.043,.038)*(1.-smoothstep(.0,.85,min(line.x,line.y)))*nearMap;
   color = vec4(earth,1.);
 }`;
 

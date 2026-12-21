@@ -3,6 +3,20 @@
 @tailwind utilities;
 
 @font-face {
+  font-family: 'Newsreader';
+  font-weight: 200 800;
+  src: url('/newsreader-latin-standard-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 200 800;
+  src: url('/newsreader-latin-standard-italic.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Inter';
   src: url('/inter.woff2') format('woff2');
   font-weight: 100 900;
@@ -14,45 +28,45 @@
 /* ------------------------------------------------------------------ */
 :root {
   /* Light theme */
-  --canvas: 240 247 251;
-  --panel: 255 255 255;
-  --panel-2: 246 250 254;
-  --panel-3: 230 241 248;
-  --line: 215 228 238;
-  --line-strong: 182 203 216;
-  --ink: 12 24 40;
-  --ink-muted: 53 78 103;
-  --ink-faint: 77 98 120;
-  --accent: 4 111 143;
-  --accent-fg: 0 94 123;
+  --canvas: 244 241 233;
+  --panel: 255 253 247;
+  --panel-2: 246 244 237;
+  --panel-3: 231 232 218;
+  --line: 216 215 203;
+  --line-strong: 185 190 174;
+  --ink: 27 42 40;
+  --ink-muted: 67 81 74;
+  --ink-faint: 86 99 91;
+  --accent: 37 97 82;
+  --accent-fg: 25 85 68;
   --danger: 185 28 28;
   --warn: 194 65 12;
   --caution: 161 98 7;
-  --map-ocean: 218 236 245;
-  --map-land: 253 254 255;
-  --map-border: 154 183 200;
+  --map-ocean: 211 227 225;
+  --map-land: 244 242 228;
+  --map-border: 154 179 166;
   color-scheme: light;
 }
 
 .dark {
-  /* Dark theme: midnight surfaces, cyan accent */
-  --canvas: 3 8 18;
-  --panel: 12 23 40;
-  --panel-2: 17 32 53;
-  --panel-3: 26 46 69;
-  --line: 36 54 77;
-  --line-strong: 62 86 113;
-  --ink: 243 250 255;
-  --ink-muted: 174 196 220;
-  --ink-faint: 139 161 188;
-  --accent: 87 230 255;
-  --accent-fg: 109 232 255;
+  /* Dark theme: ink surfaces, sage accent */
+  --canvas: 17 26 30;
+  --panel: 27 38 41;
+  --panel-2: 33 47 49;
+  --panel-3: 43 59 60;
+  --line: 54 69 71;
+  --line-strong: 82 103 99;
+  --ink: 246 243 229;
+  --ink-muted: 200 208 200;
+  --ink-faint: 162 178 171;
+  --accent: 169 208 179;
+  --accent-fg: 187 219 192;
   --danger: 239 68 68;
   --warn: 251 146 60;
   --caution: 250 204 21;
-  --map-ocean: 4 14 28;
-  --map-land: 25 49 75;
-  --map-border: 69 98 129;
+  --map-ocean: 17 36 46;
+  --map-land: 43 71 73;
+  --map-border: 91 123 118;
   color-scheme: dark;
 }
 
@@ -129,7 +143,9 @@ body { font-feature-settings: 'cv11', 'ss01'; }
   .pulse-print-only { display: block !important; }
 }
 .pulse-print-only { display: none; }
-.dashboard-shell { background:radial-gradient(ellipse 60% 60% at 10% 4%,rgb(var(--accent) / .07),transparent),radial-gradient(ellipse 55% 45% at 98% 40%,#6356df12,transparent),rgb(var(--canvas)) }
-.dashboard-shell main .bg-panel,.dashboard-shell .surveillance .bg-white { background-color:rgb(var(--panel) / .8); box-shadow:inset 0 1px 0 #ffffff09,0 14px 42px #02081408; backdrop-filter:blur(14px) }
+.dashboard-shell { background:rgb(var(--canvas)) }
+.dashboard-shell main .bg-panel,.dashboard-shell .surveillance .bg-white { background-color:rgb(var(--panel)); border-radius:5px; box-shadow:none }
+.dashboard-shell main table thead { letter-spacing:.035em }
+.dashboard-shell main table { font-variant-numeric:tabular-nums }
 .dashboard-shell header { backdrop-filter:blur(18px) }
-.dashboard-shell main h1 { font-family:'Sora Variable',Inter,sans-serif; letter-spacing:-.05em }
+.dashboard-shell main h1 { font:470 clamp(2.2rem,3.5vw,3.6rem)/1.04 Newsreader,Georgia,serif; letter-spacing:-.035em }

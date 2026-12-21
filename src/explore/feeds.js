@@ -12,14 +12,11 @@ const aliases = {
   'Kingdom of Saudi Arabia': 'Saudi Arabia',
   'Russian Federation': 'Russia',
   'Republic of Korea': 'South Korea',
-  'South Sudan': 'S. Sudan',
-  'Dominican Republic': 'Dominican Rep.',
-  'Equatorial Guinea': 'Eq. Guinea',
   'Viet Nam': 'Vietnam',
   'United Republic of Tanzania': 'Tanzania',
   'United Kingdom of Great Britain and Northern Ireland': 'United Kingdom',
 };
-const countries = new Map([...Object.keys(countryByName).map(name => [name, name]), ...Object.entries(aliases)]
+const countries = new Map([...Object.values(countryByName).flatMap(p=>[p.name,p.full,p.original,p.admin].filter(Boolean).map(key=>[key,p.name])), ...Object.entries(aliases)]
   .map(([key, name]) => [key.toLowerCase(), name]));
 
 export function locate(title) {

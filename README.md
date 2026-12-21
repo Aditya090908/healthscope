@@ -36,16 +36,16 @@
 
 ## Overview
 
-The homepage travels from orbit to a global overview, Asia, India and Patna. Scroll in either direction or use the chapter buttons. Drag to rotate, pinch or press + and − to change scale, and select a country outline or publication marker. Search supports continents, countries and selected cities. Use **Dashboard** to reach `#/overview`. The dashboard logo returns to Earth.
+The homepage starts in orbit. **Explore Earth** opens the rotating world. A country selection turns the globe toward that country and creates a scroll path through its continent, country outline and suggested city. **Choose city** changes that last stop. Countries with no indexed city end at their country view. **Global view** clears the itinerary. Scroll in either direction or use the chapter buttons. Drag to rotate, pinch or press + and − to change scale, and select a country outline or publication marker. Search supports continents, countries and selected cities. Use **Dashboard** to reach `#/overview`. The dashboard logo returns to Earth.
 
 ### How the globe works
 
 - WebGL 2 reconstructs a sphere normal and geographic coordinates for each visible pixel. A single draw call blends day, night and clouds. D3 uses the same orthographic projection for outlines, labels and picking. A lower-resolution Canvas renderer handles unavailable WebGL. Geography and imagery ship with the app and require no tile service or API keys.
 - One GSAP ScrollTrigger drives the sticky stage. Lenis smooths desktop scrolling. Touch devices use native page scrolling. Reduced motion defaults to manual navigation. **Play animations** enables the timeline for this URL, also available as `?motion=on`. Use `?motion=off` for the manual view.
-- The explorer checks both feeds every five minutes while visible. A cyan marker is an approximate country location matched to a recognized country or country list in one of the latest 20 WHO titles. Unmatched reports remain in the reader. The violet Patna marker indicates a city location only. The monthly chart counts publications in this limited sample. No city health series is available.
+- The explorer checks both feeds every five minutes while visible. An amber marker is an approximate country location matched to a recognized country or country list in one of the latest 20 WHO titles. Unmatched reports remain in the reader. Hollow circles locate cities. A selected city can show its parent country’s coverage, with that scope explicitly labelled. The monthly chart counts publications in this limited sample. No city health series is available.
 - CDC comparisons use published U.S. resident year-to-date fields through the displayed reporting week. Missing values retain their reporting flags. If a refresh fails, the last successful response in memory is labelled cached. The explorer never substitutes simulated values during outages.
-- Daylight imagery uses [NASA Blue Marble, July 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/). The lighting is illustrative. [Natural Earth](https://www.naturalearthdata.com/) supplies generalized geographic references. Local detail near Bihar is vector data, not street imagery. Other cities use regional context.
-- Earth imagery is a historical composite. City lights and drifting clouds are decorative. Imagery credits include [NASA Earth Observatory, Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) and the [Three.js cloud texture](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_clouds_1024.png) ([MIT license](https://github.com/mrdoob/three.js/blob/dev/LICENSE)). Country positions use the project country catalogue and Natural Earth via world-atlas. Inter is distributed under the [SIL Open Font License](public/inter-license.txt).
+- Daylight imagery uses [NASA Blue Marble, July 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/). The lighting is illustrative. [Natural Earth](https://www.naturalearthdata.com/) supplies generalized geographic references. At high zoom the atlas loads local vectors for rivers, administrative lines and urban areas where available. These are generalized maps without street detail.
+- Earth imagery is a historical composite. City lights and drifting clouds are decorative. Imagery credits include [NASA Earth Observatory, Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) and the [Three.js cloud texture](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_clouds_1024.png) ([MIT license](https://github.com/mrdoob/three.js/blob/dev/LICENSE)). The dashboard map retains its original world-atlas reference. The explorer uses Natural Earth 1:50m outlines and location anchors. [Newsreader](public/newsreader-license.txt) is bundled locally under the SIL Open Font License. Inter is distributed under the [SIL Open Font License](public/inter-license.txt).
 
 ### Rebuilding geographic references
 
@@ -53,13 +53,19 @@ The generated JSON is included in source control. To regenerate, download the fo
 
 | Original file | Local name |
 | --- | --- |
-| ne_110m_admin_0_countries.geojson | countries.geojson |
+| ne_50m_admin_0_countries.geojson | countries50.geojson |
 | ne_10m_populated_places_simple.geojson | cities.geojson |
 | ne_10m_admin_1_states_provinces_lines.geojson | states.geojson |
 | ne_10m_urban_areas.geojson | urban.geojson |
 | ne_10m_rivers_lake_centerlines.geojson | rivers.geojson |
 
-The index includes selected major cities, capitals and Indian populated places matched to the available country outlines. Search is limited to the bundled index. The positions and boundaries are approximate.
+The index covers 242 Natural Earth country and territory shapes and 7,340 matched populated-place entries. It uses the source country codes and a two-letter code fallback. The first suggested city prioritizes capital status and then the dataset’s population ordering. When label coordinates fall offshore, the compiler selects a point within the largest land polygon. The positions and boundaries are approximate, and search is limited to the bundled index.
+
+### Checking the explorer
+
+Run `node scripts/check-journeys.mjs` after rebuilding geography. This checks boundary picking at every anchor, valid camera positions, transitions between destinations and all city-to-country associations. `src/explore/journey.js` builds a single itinerary shared by the camera, labels and report filters. GSAP drives a single reversible playhead. Changing locations cancels the previous scroll target without creating another timeline.
+
+For browser review, use `?motion=on` to opt into the animation on a reduced-motion system. After choosing a country, scroll one viewport at a time through the geographic stops. The planet element exposes its rendered longitude, latitude and radius in `data-camera`, along with `data-scene` and `data-destination`. The default URL respects the device’s motion preference.
 
 ### Dashboard
 

@@ -10,29 +10,34 @@ const views = {
 };
 export const continents = Object.entries(views).map(([name,coords])=>({name,coords,kind:'Continent',region:name}));
 export const countries = Object.entries(locations).map(([name,coords])=>{
-  const [region,iso,full]=regions[name];
-  return {name,coords,region,kind:'Country',iso,full};
+  const [region,iso,full,radius,short,original,admin]=regions[name];
+  return {name,coords,region,kind:'Country',iso,full,radius,short,original,admin};
 });
 export const countryByName = Object.fromEntries(countries.map(p=>[p.name,p]));
 export const cities = towns.map(([name,country,state,lon,lat,ascii])=>({
   name,country,state,ascii,kind:'City',region:countryByName[country].region,coords:[lon,lat]
 }));
-export const patna = cities.find(c=>c.name==='Patna' && c.country==='India');
-export const asia = continents.find(p=>p.name==='Asia');
-export const india = countryByName.India;
-export const stages = [null,null,null,asia,india,patna];
-export const globeLabel = p => p ? [p.name,p.state,p.country].filter(Boolean).join(', ') : 'Global';
-const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const index = [...continents,...countries,...cities].map(p=>[p,normalize([p.name,p.iso,p.full,p.ascii,p.state,p.country,p.region].join(' '))]);
-export function searchPlaces(input,region='',limit=9) {
-  const q=normalize(input.trim());
-  const matches=index.filter(([p,key])=>(!region||region===p.region) && key.includes(q));
-  if (q) matches.sort(([a],[b])=>rank(a)-rank(b));
-  function rank(p) {
-    const n=normalize(p.name);
-    return n===q || p.iso?.toLowerCase()===q ? 0 : n.startsWith(q) ? 1 : 2;
+const grouped=new Map(countries.map(c=>[c,[]]));
+for(const city of cities)grouped.get(countryByName[city.country]).push(city);
+export const citiesOf=country=>grouped.get(country)||[];
+export const globeLabel=p=>p?[...new Set([p.name,p.state,p.country].filter(Boolean))].join(', '):'Global';
+const normalize=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,’']/g,'').trim();
+const aliases={GBR:'UK',USA:'US',TUR:'Turkey',CIV:'Ivory Coast',CPV:'Cape Verde',CZE:'Czech Republic'};
+const index=[...continents,...countries,...cities].map(p=>{
+  const names=[p.name,p.iso,p.short,p.full,p.original,p.admin,p.ascii,aliases[p.iso]].filter(Boolean).map(normalize);
+  return {place:p,names,key:normalize([...names,p.state,p.country,p.region].join(' '))};
+});
+export function searchPlaces(input,region='',limit=9,country=null) {
+  const q=normalize(input);
+  const lists=[[],[],[],[]];
+  for(const {place:p,names,key} of index){
+    if(country && p.country!==country.name)continue;
+    if(region && region!==p.region)continue;
+    const rank=!q?0:names.includes(q)?0:names.some(n=>n.startsWith(q))?1:names.some(n=>n.includes(q))?2:key.includes(q)?3:-1;
+    if(rank!==-1)lists[rank].push(p);
+    if(lists[0].length===limit)break;
   }
-  return matches.slice(0,limit).map(([p])=>p);
+  return lists.flat().slice(0,limit);
 }
 export function matchesPlace(report,p) {
   if (!p) return true;

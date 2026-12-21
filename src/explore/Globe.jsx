@@ -2,16 +2,18 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createEarth, project } from './earth.js';
 import { cartographer, loadDetail } from './cartography.js';
 import { advance, clamp, destination, wrap } from './camera.js';
-import { latestByLocation, patna, stages } from './places.js';
+import { latestByLocation } from './places.js';
+import { scenePlace } from './journey.js';
 
-export default function Globe({playhead,step,focus,reports,select,enabled,controller}) {
+export default function Globe({playhead,step,route,reports,select,enabled,controller}) {
   const host=useRef(null), gpu=useRef(null), cpu=useRef(null), layer=useRef(null);
   const controls=useRef({}), actions=useRef({});
   const [ready,setReady]=useState(0);
   const [error,setError]=useState(false);
-  const pins=latestByLocation(reports);
+  const pins=step<4?latestByLocation(reports):[];
+  const cityPins=step>=4?[...new Set([route.city,...route.options.slice(0,14)])].filter(Boolean):[];
   useLayoutEffect(()=>{
-    controls.current={step,focus,enabled,select};
+    controls.current={step,route,enabled,select};
     actions.current.invalidate?.();
   });
   useEffect(()=>{
@@ -19,7 +21,7 @@ export default function Globe({playhead,step,focus,reports,select,enabled,contro
     const abort=new AbortController();
     const map=cartographer(layer.current);
     let renderer, camera, last=0, frame=0, clock=0, visible=false, dirty=true;
-    let lastT=-1, previousFocus, cursor, idle=0, pixelCap=1.45, slowFrames=0;
+    let lastT=-1, previousRoute, cursor, idle=0, pixelCap=1.45, slowFrames=0;
     const offset={lon:0,lat:0,scale:1};
     const reset=()=>Object.assign(offset,{lon:0,lat:0,scale:1});
     const invalidate=()=>{dirty=true; if(visible&&renderer&&!frame)frame=requestAnimationFrame(draw);};
@@ -39,24 +41,24 @@ export default function Globe({playhead,step,focus,reports,select,enabled,contro
     const api={invalidate,zoom,reset:()=>{reset();idle=0;invalidate();}};
     controller.current=actions.current=api;
     const pinElements=()=>root.querySelectorAll('[data-lon]');
-    let detailRequested=false;
+    let tile=null;
     function draw(now) {
       frame=0;
       if(!visible || abort.signal.aborted || !renderer)return;
-      const {step,focus,enabled}=controls.current;
+      const {step,route,enabled}=controls.current;
       const t=enabled?playhead.current:step;
       const elapsed=now-last;
-      const changed=t!==lastT || focus!==previousFocus;
-      const idleMotion=renderer.gpu&&enabled&&t<1.8&&!focus&&!cursor;
+      const changed=t!==lastT || route!==previousRoute;
+      const idleMotion=renderer.gpu&&enabled&&(t<1.8||!route.scope)&&!cursor;
       if(!changed && !dirty && idleMotion && elapsed<38){frame=requestAnimationFrame(draw);return;}
-      if(changed && lastT>=0 && (focus!==previousFocus || Math.floor(lastT+.5)!==Math.floor(t+.5)))reset();
+      if(changed && lastT>=0 && (route!==previousRoute || Math.floor(lastT+.5)!==Math.floor(t+.5)))reset();
       if(!renderer.gpu && elapsed<48 && enabled){frame=requestAnimationFrame(draw);return;}
       const dt=Math.min(80,elapsed);
       if(elapsed>38 && elapsed<160 && changed && ++slowFrames>9){pixelCap=Math.max(.82,pixelCap-.18);slowFrames=0;}
-      last=now; lastT=t; previousFocus=focus;
+      last=now; lastT=t; previousRoute=route;
       if(idleMotion){clock+=dt; idle+=dt/1600;}
       const w=root.clientWidth,h=root.clientHeight;
-      const goal=destination(w,h,t,focus,idle);
+      const goal=destination(w,h,t,route,idle);
       goal.w=w;goal.h=h;
       goal.lon=wrap(goal.lon+offset.lon);
       goal.lat=clamp(goal.lat+offset.lat,-88,88);
@@ -65,10 +67,9 @@ export default function Globe({playhead,step,focus,reports,select,enabled,contro
       const moving=next!==goal;
       const changedCamera= !camera || ['x','y','r','lon','lat','w','h'].some(k=>next[k]!==camera[k]);
       camera=next;
-      if(!detailRequested && camera.r/Math.min(w,h)>1.35){
-        detailRequested=true;
-        loadDetail(invalidate);
-      }
+      if(camera.r/Math.min(w,h)>5 && !moving && !cursor){
+        tile=loadDetail(camera,tile,invalidate);
+      } else if(changed)tile=null;
       if(dirty||changedCamera||idleMotion||changed){
         const scale=renderer.gpu?Math.min(devicePixelRatio,pixelCap,1880/w,1440/h):Math.min(820/w,730/h);
         const {canvas}=renderer;
@@ -76,19 +77,23 @@ export default function Globe({playhead,step,focus,reports,select,enabled,contro
           canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
         }
         renderer.draw(camera,scale,clock);
-        const strength=focus?1:clamp((t-1.35)*2.1);
-        map.draw(camera,Math.min(1.55,devicePixelRatio),focus||stages[step],strength);
+        const strength=clamp((t-1.35)*2.1);
+        map.draw(camera,Math.min(1.55,devicePixelRatio),scenePlace(route,step),strength,tile,route);
         const mobile=w<=800 && h>w;
+        const occupied=[];
         for(const pin of pinElements()){
           const p=project([+pin.dataset.lon,+pin.dataset.lat],camera);
           const show=!!strength && p.visible && p.y>h*.12 && p.y<h*.87 && p.x>18 && p.x<w-18 &&
-            (mobile?p.y<h*.51:p.x>w*.404) && (!pin.dataset.city || (focus?focus===patna||focus.name==='India':step>=4));
+            (mobile?p.y<h*.51:p.x>w*.404) && !occupied.some(a=>Math.hypot(a.x-p.x,a.y-p.y)<24);
           pin.hidden=!show;
           if(show){
+            occupied.push(p);
             pin.style.opacity=String(strength);
             pin.style.transform='translate3d('+p.x+'px,'+p.y+'px,0) translate(-50%,-50%)';
           }
         }
+        root.dataset.scene=String(step);
+        root.dataset.destination=route.scope?.name||'Earth';
         root.dataset.camera=[next.lon,next.lat,next.r].map(v=>v.toFixed(3)).join(',');
         dirty=false;
       }
@@ -150,7 +155,8 @@ export default function Globe({playhead,step,focus,reports,select,enabled,contro
       aria-label={'WHO report for '+place.name} onClick={()=>select(place)}>
       <span>{report.title}</span>
     </button>)}
-    <button hidden data-city="true" className="pin city-pin" data-lon={patna.coords[0]} data-lat={patna.coords[1]}
-      aria-label="Explore Patna, Bihar, India" onClick={()=>select(patna)}><span>Patna · City location</span></button>
+    {cityPins.map(city=><button hidden data-city={city.name} key={city.coords.join(',')} className="pin city-pin"
+      data-lon={city.coords[0]} data-lat={city.coords[1]} aria-label={'Explore '+city.name+', '+city.country}
+      onClick={()=>select(city)}><span>{city.name} · City location</span></button>)}
   </div>;
 }

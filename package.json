@@ -12,7 +12,6 @@
     "check": "node scripts/check-imports.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/sora": "^5.3.1",
     "d3-geo": "^3.1.2",
     "gsap": "^3.15.1",
     "leaflet": "^1.9.4",
