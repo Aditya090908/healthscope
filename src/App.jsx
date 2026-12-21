@@ -5,7 +5,6 @@ import Button from './components/common/Button.jsx';
 import EmptyState from './components/common/EmptyState.jsx';
 import ErrorBoundary from './components/common/ErrorBoundary.jsx';
 import Logo from './components/common/Logo.jsx';
-import useHashRoute from './hooks/useHashRoute.js';
 import AppShell from './layouts/AppShell.jsx';
 
 import AlertsPage from './pages/AlertsPage.jsx';
@@ -86,9 +85,7 @@ function Content({ route }) {
   );
 }
 
-export default function App() {
-  const route = useHashRoute();
-
+export default function App({ route }) {
   return (
     <AppShell route={route}>
       <Content route={route} />

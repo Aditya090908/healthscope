@@ -4,20 +4,8 @@ import { ExternalLink, RefreshCw } from 'lucide-react';
 import { Card, CardHeader } from '../common/Card.jsx';
 import Button from '../common/Button.jsx';
 import EmptyState from '../common/EmptyState.jsx';
-import { fetchWhoReports } from '../../services/whoApi.js';
+import { fetchWhoReports, reportUrl } from '../../services/whoApi.js';
 import { formatDateTime } from '../../utils/format.js';
-
-function getReportUrl(value) {
-  if (!value) return null;
-
-  try {
-    const url = new URL(value, 'https://www.who.int');
-    if (url.hostname !== 'www.who.int') return null;
-    return url.href;
-  } catch {
-    return null;
-  }
-}
 
 function getReportText(report) {
   return (
@@ -114,7 +102,7 @@ export default function WHOReports() {
         ) : (
           <div className="divide-y divide-line">
             {reports.map((report) => {
-              const url = getReportUrl(report.source_url);
+              const url = reportUrl(report.source_url);
 
               return (
                 <article key={report.id} className="py-4 first:pt-2">

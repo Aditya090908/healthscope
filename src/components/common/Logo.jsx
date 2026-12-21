@@ -1,6 +1,6 @@
 export default function Logo({ className = '' }) {
   return (
-    <a href="#/overview" className={`flex items-center gap-2.5 rounded-lg ${className}`} aria-label="PULSE-19 home">
+    <a href="#/explore" className={`flex items-center gap-2.5 rounded-lg ${className}`} aria-label="PULSE-19 home">
       <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none" aria-hidden="true">
         <rect width="32" height="32" rx="7" className="fill-panel" />
         <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" className="stroke-line-strong" strokeWidth="1.5" />

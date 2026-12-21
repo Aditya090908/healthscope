@@ -42,7 +42,7 @@ export function StatusIndicator({ className = '' }) {
       />
 
       <span className="text-ink-muted">
-        WHO reports connected
+        WHO reports in Alerts
       </span>
 
       <span
@@ -51,7 +51,7 @@ export function StatusIndicator({ className = '' }) {
       />
 
       <span className="text-ink-muted">
-        CDC surveillance connected
+        CDC data in Surveillance
       </span>
     </span>
   );

@@ -36,6 +36,15 @@
 
 ## Overview
 
+The homepage is a scroll-controlled 3D Earth. Scroll or use the chapter buttons to move between the globe, provisional CDC comparisons and WHO publications. Drag the globe horizontally to rotate it. **Open dashboard** takes you to the existing tools at `#/overview`. The dashboard logo returns to the globe.
+
+### How the globe works
+
+- The browser renders an orthographic sphere using WebGL 2, with a lower-resolution Canvas fallback. The pause control stops idle motion. The page respects reduced-motion preferences.
+- The explorer checks the latest 20 WHO publications and refreshes every five minutes while the page is visible. Markers represent approximate country locations for recognized single-country report titles. They do not encode outbreak size, precise coordinates or risk. Reports without a match remain in the reader.
+- The CDC chapter loads on demand and compares published U.S. resident year-to-date fields through the displayed reporting week. Missing values retain their reporting flags. The explorer does not substitute simulated values during outages.
+- Earth imagery is a historical composite. City lights and drifting clouds are decorative. Imagery credits include [NASA Earth Observatory, Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) and the [Three.js cloud texture](https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_clouds_1024.png) ([MIT license](https://github.com/mrdoob/three.js/blob/dev/LICENSE)). Country positions use the project country catalogue and Natural Earth via world-atlas. Inter is distributed under the [SIL Open Font License](public/inter-license.txt).
+
 PULSE-19 is an interactive public-health intelligence dashboard combining a simulated epidemiological demonstration dataset with integrations for real public-health information.
 
 The platform brings together outbreak reporting, disease surveillance, country-level intelligence, geographic visualisation and interactive analytics.

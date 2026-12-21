@@ -26,5 +26,5 @@ export async function loadSnapshot() {
 export const DATA_SOURCE = {
   name: 'Simulated demonstration dataset',
   live: false,
-  note: 'No live data source is configured.',
+  note: 'These metrics use a local simulation. WHO and CDC data are shown separately.',
 };

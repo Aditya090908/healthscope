@@ -55,7 +55,7 @@ export default function AppShell({ route, children }) {
 
         <footer className="border-t border-line px-4 py-6 text-xs text-ink-muted sm:px-6">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
-            <p>PULSE-19 is a demonstration project. All outbreak figures are simulated. Map boundaries: Natural Earth via world-atlas.</p>
+            <p>Global dashboard metrics are simulated. WHO reports and provisional CDC records use official feeds. Map boundaries by Natural Earth.</p>
             <p>Built by Aditya Kumar. MIT License.</p>
           </div>
         </footer>
