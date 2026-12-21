@@ -7,7 +7,7 @@ import Button from './Button.jsx';
 
 /**
  * Persistent notice explaining the different data sources
- * used throughout PULSE-19.
+ * used throughout HealthScope.
  */
 export function DataNoticeBar() {
   return (

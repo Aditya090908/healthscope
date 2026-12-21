@@ -12,8 +12,8 @@ export function AppProvider({ children }) {
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState(null);
   const [syncedAt, setSyncedAt] = useState(null);
-  const [theme, setTheme] = usePersistentState('pulse19.theme', 'dark');
-  const [readIds, setReadIds] = usePersistentState('pulse19.alerts.read', []);
+  const [theme, setTheme] = usePersistentState('healthscope.theme', 'dark');
+  const [readIds, setReadIds] = usePersistentState('healthscope.alerts.read', []);
   const [selectedCode, setSelectedCode] = useState(null);
 
   const load = useCallback(async (initial) => {

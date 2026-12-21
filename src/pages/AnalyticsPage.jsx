@@ -89,7 +89,7 @@ export default function AnalyticsPage() {
       ...cases.keys.map((k) => ({ label: k === 'total' ? 'cases_total' : `cases_${k}`, value: (r) => r[k] })),
       { label: 'cases_all', value: (r) => r.total },
     ];
-    downloadCsv(`pulse19-case-trend-${days}d-${granularity}.csv`, cases.rows, columns);
+    downloadCsv(`healthscope-case-trend-${days}d-${granularity}.csv`, cases.rows, columns);
   };
 
   const periodLabel = PERIODS.find((p) => p.value === days).label;

@@ -69,7 +69,7 @@ export default function CountriesPage() {
         description="Compare countries by outbreak burden, momentum and risk. Select a row for the full briefing, including indicators and regional context."
         actions={
           <>
-            <Button icon={Download} onClick={() => downloadCsv('pulse19-countries.csv', rows, COUNTRY_COLUMNS)} disabled={!rows.length}>
+            <Button icon={Download} onClick={() => downloadCsv('healthscope-countries.csv', rows, COUNTRY_COLUMNS)} disabled={!rows.length}>
               Export CSV
             </Button>
             <Button icon={Printer} onClick={printReport}>

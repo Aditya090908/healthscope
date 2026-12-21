@@ -23,8 +23,8 @@ export default function PrintReport() {
   const keyAlerts = alerts.filter((a) => a.severity === 'critical' || a.severity === 'high').slice(0, 10);
 
   return (
-    <div className="pulse-print-only bg-white p-0 text-[12px] text-black">
-      <h1 className="text-2xl font-bold">PULSE-19 situation report</h1>
+    <div className="healthscope-print-only bg-white p-0 text-[12px] text-black">
+      <h1 className="text-2xl font-bold">HealthScope situation report</h1>
       <div className="mt-2 border-2 border-black px-3 py-2 text-[12px] font-semibold">
         Demo data · SIMULATED DEMONSTRATION DATA. These figures are invented. They are not live, verified or suitable for medical, policy or operational decisions.
       </div>
@@ -150,7 +150,7 @@ export default function PrintReport() {
       </ul>
 
       <p className="mt-6 border-t border-black/40 pt-2 text-[10px]">
-        PULSE-19 is a demonstration project. Country names, regions and approximate populations are static reference labels, and map boundaries come from Natural Earth. No verified real-world outbreak data is used. Diseases covered: {Object.values(DISEASE_BY_ID).map((d) => d.name).join(', ')}.
+        This HealthScope report uses demo data. Country names, regions and approximate populations are static reference labels, and map boundaries come from Natural Earth. No verified real-world outbreak data is used. Diseases covered: {Object.values(DISEASE_BY_ID).map((d) => d.name).join(', ')}.
       </p>
     </div>
   );

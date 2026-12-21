@@ -94,7 +94,7 @@ export default function DiseasesPage({ param }) {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <RiskBadge level={selected.risk.level} />
-            <Button icon={Download} onClick={() => downloadCsv(`pulse19-${d.id}-countries.csv`, countries, COUNTRY_COLUMNS)}>
+            <Button icon={Download} onClick={() => downloadCsv(`healthscope-${d.id}-countries.csv`, countries, COUNTRY_COLUMNS)}>
               Export CSV
             </Button>
           </div>

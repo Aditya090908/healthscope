@@ -9,7 +9,7 @@ import { NAV_ITEMS } from './navigation.js';
 export default function AppShell({ route, children }) {
   return (
     <>
-      <div className="dashboard-shell pulse-print-hide flex min-h-screen flex-col">
+      <div className="dashboard-shell healthscope-print-hide flex min-h-screen flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-canvas">
           Skip to content
         </a>
@@ -56,7 +56,7 @@ export default function AppShell({ route, children }) {
         <footer className="border-t border-line px-4 py-6 text-xs text-ink-muted sm:px-6">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
             <p>Global dashboard metrics are simulated. WHO reports and provisional CDC records use official feeds. Map boundaries by Natural Earth.</p>
-            <p>Built by Aditya Kumar. MIT License.</p>
+            <p>HealthScope · Built by Aditya Kumar. MIT License.</p>
           </div>
         </footer>
       </div>

@@ -6,8 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.services.who_service import fetch_who_outbreaks
 
 app = FastAPI(
-    title="Pulse 19 API",
-    description="Global infectious disease outbreak intelligence",
+    title="HealthScope API",
+    description="HealthScope: Global Health Analytics Platform",
     version="1.0.0",
 )
 
@@ -31,7 +31,7 @@ app.add_middleware(
 @app.get("/")
 async def root():
     return {
-        "application": "Pulse 19 API",
+        "application": "HealthScope API",
         "status": "running",
     }
 

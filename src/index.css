@@ -89,17 +89,17 @@ body { font-feature-settings: 'cv11', 'ss01'; }
 /* ------------------------------------------------------------------ */
 /* Leaflet map                                                         */
 /* ------------------------------------------------------------------ */
-.pulse-map { background: rgb(var(--map-ocean)); outline: none; }
-.pulse-map.leaflet-container { background:rgb(var(--map-ocean)); font-family:inherit }
-.pulse-map .leaflet-control-attribution {
+.healthscope-map { background: rgb(var(--map-ocean)); outline: none; }
+.healthscope-map.leaflet-container { background:rgb(var(--map-ocean)); font-family:inherit }
+.healthscope-map .leaflet-control-attribution {
   background: rgb(var(--panel) / 0.7);
   color: rgb(var(--ink-faint));
   font-size: 10px;
   padding: 1px 6px;
 }
-.pulse-map .leaflet-interactive { outline: none; }
+.healthscope-map .leaflet-interactive { outline: none; }
 
-.leaflet-tooltip.pulse-tooltip {
+.leaflet-tooltip.healthscope-tooltip {
   background: rgb(var(--panel-2));
   color: rgb(var(--ink));
   border: 1px solid rgb(var(--line-strong));
@@ -109,13 +109,13 @@ body { font-feature-settings: 'cv11', 'ss01'; }
   font-size: 12px;
   line-height: 1.4;
 }
-.leaflet-tooltip-top.pulse-tooltip::before { border-top-color: rgb(var(--line-strong)); }
-.leaflet-tooltip-bottom.pulse-tooltip::before { border-bottom-color: rgb(var(--line-strong)); }
-.leaflet-tooltip-left.pulse-tooltip::before { border-left-color: rgb(var(--line-strong)); }
-.leaflet-tooltip-right.pulse-tooltip::before { border-right-color: rgb(var(--line-strong)); }
+.leaflet-tooltip-top.healthscope-tooltip::before { border-top-color: rgb(var(--line-strong)); }
+.leaflet-tooltip-bottom.healthscope-tooltip::before { border-bottom-color: rgb(var(--line-strong)); }
+.leaflet-tooltip-left.healthscope-tooltip::before { border-left-color: rgb(var(--line-strong)); }
+.leaflet-tooltip-right.healthscope-tooltip::before { border-right-color: rgb(var(--line-strong)); }
 
-.pulse-ring { animation: pulse-ring 2.6s ease-in-out infinite; }
-@keyframes pulse-ring {
+.healthscope-ring { animation: healthscope-ring 2.6s ease-in-out infinite; }
+@keyframes healthscope-ring {
   0%, 100% { stroke-opacity: 0.12; }
   50% { stroke-opacity: 0.85; }
 }
@@ -130,7 +130,7 @@ body { font-feature-settings: 'cv11', 'ss01'; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-  .pulse-ring { animation: none; stroke-opacity: 0.5; }
+  .healthscope-ring { animation: none; stroke-opacity: 0.5; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -139,10 +139,10 @@ body { font-feature-settings: 'cv11', 'ss01'; }
 @media print {
   @page { margin: 14mm; }
   html, body { background: #fff !important; color: #111 !important; }
-  .pulse-print-hide { display: none !important; }
-  .pulse-print-only { display: block !important; }
+  .healthscope-print-hide { display: none !important; }
+  .healthscope-print-only { display: block !important; }
 }
-.pulse-print-only { display: none; }
+.healthscope-print-only { display: none; }
 .dashboard-shell { background:rgb(var(--canvas)) }
 .dashboard-shell main .bg-panel,.dashboard-shell .surveillance .bg-white { background-color:rgb(var(--panel)); border-radius:5px; box-shadow:none }
 .dashboard-shell main table thead { letter-spacing:.035em }

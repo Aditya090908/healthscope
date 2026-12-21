@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+import Logo from './components/common/Logo.jsx';
 import Explorer from './explore/Explorer.jsx';
 import useHashRoute from './hooks/useHashRoute.js';
 import useMotion from './hooks/useMotion.js';
@@ -14,7 +15,7 @@ function Site() {
   const motion = useMotion();
   return <MotionContext.Provider value={motion.enabled}>
     {route.name === 'explore' ? <Explorer motion={motion} /> :
-    <Suspense fallback={<p role="status" className="p-8">Opening dashboard…</p>}>
+    <Suspense fallback={<div role="status" className="flex items-center gap-4 p-8"><Logo/> Opening dashboard…</div>}>
       <AppProvider><Dashboard route={route} /></AppProvider>
     </Suspense>
     }

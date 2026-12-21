@@ -40,7 +40,7 @@ export default function CountryTable({
   };
 
   const handleExportCSV = () => {
-    exportToCSV(countries, `pulse19_surveillance_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    exportToCSV(countries, `healthscope_surveillance_report_${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   return (

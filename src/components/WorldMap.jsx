@@ -310,7 +310,7 @@ export default function WorldMap({
           <div className="flex items-center gap-2">
             <Radio className="h-4 w-4 text-[#00D9F5] animate-pulse" />
             <h2 className="text-xs sm:text-sm font-bold tracking-wider uppercase text-white">
-              PULSE 19 GLOBAL MAP
+              HealthScope GLOBAL MAP
             </h2>
           </div>
           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#00D9F5]/10 text-[#00D9F5] border border-[#00D9F5]/30 flex items-center gap-1">

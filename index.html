@@ -5,17 +5,39 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#090B0F" />
-    <meta
-      name="description"
-      content="Explore WHO outbreak reports on a rotating Earth and compare provisional CDC surveillance data. A separate demo dashboard illustrates simulated global trends."
-    />
-    <title>PULSE-19 — Global Health Intelligence</title>
+    <title>HealthScope | Global Health Analytics Platform</title>
+    <meta name="application-name" content="HealthScope" />
+    <meta name="description" content="Explore WHO outbreak reports on an interactive 3D Earth, compare provisional U.S. CDC surveillance data and examine simulated trends in a separate demo dashboard." />
+    <link rel="canonical" href="https://aditya090908.github.io/healthscope/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HealthScope" />
+    <meta property="og:title" content="HealthScope: Global Health Analytics Platform" />
+    <meta property="og:description" content="Explore WHO outbreak reports by location and compare provisional CDC surveillance data on HealthScope." />
+    <meta property="og:url" content="https://aditya090908.github.io/healthscope/" />
+    <meta property="og:image" content="https://aditya090908.github.io/healthscope/healthscope-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="HealthScope, Global Health Analytics Platform, beside the Earth seen from orbit." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HealthScope: Global Health Analytics Platform" />
+    <meta name="twitter:description" content="Explore WHO outbreak reports by location and compare provisional CDC surveillance data on HealthScope." />
+    <meta name="twitter:image" content="https://aditya090908.github.io/healthscope/healthscope-social.png" />
+    <meta name="twitter:image:alt" content="HealthScope and a globe showing daylight and city lights." />
     <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       // Apply the saved theme before first paint to avoid a flash.
       (function () {
         try {
-          var saved = JSON.parse(localStorage.getItem('pulse19.theme'));
+          // Earlier releases used the Render service identifier without punctuation.
+          // Copy only these two preferences, leaving the originals and newer values intact.
+          const service = new URL('https://pulse-19.onrender.com').hostname.split('.')[0];
+          for (const setting of ['theme', 'alerts.read']) {
+            const key = 'healthscope.' + setting;
+            if (localStorage.getItem(key) !== null) continue;
+            const previous = localStorage.getItem(service.replaceAll('-', '') + '.' + setting);
+            if (previous !== null) localStorage.setItem(key, previous);
+          }
+          const saved = JSON.parse(localStorage.getItem('healthscope.theme'));
           if (saved === 'light') {
             document.documentElement.classList.remove('dark');
             document.documentElement.classList.add('light');
@@ -27,7 +49,7 @@
   </head>
   <body class="min-h-screen bg-canvas font-sans text-ink antialiased selection:bg-accent/30">
     <div id="root"></div>
-    <noscript>PULSE-19 needs JavaScript to run.</noscript>
+    <noscript>HealthScope needs JavaScript to run.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

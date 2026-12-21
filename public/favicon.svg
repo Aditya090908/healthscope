@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="7" fill="#12151B"/>
-  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" stroke="#2D3340" stroke-width="1.5"/>
-  <path d="M5 17.5h5.5l3-8.5 5 15 3.2-9.5 1.8 2.5H27" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" color="#eebe89">
+  <title>HealthScope</title>
+  <rect width="40" height="40" rx="9" fill="#0b1419"/>
+  <g id="scope" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+    <circle cx="20" cy="20" r="16.5"/>
+    <path d="M17 4C10 12 10 28 17 36M23 4C30 12 30 28 23 36M4 20h32"/>
+    <path d="M12 12v16m16-16v16" stroke-width="2.6"/>
+    <circle cx="28" cy="20" r="3.6" fill="currentColor" stroke="none"/>
+  </g>
 </svg>

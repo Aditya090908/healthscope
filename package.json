@@ -1,6 +1,12 @@
 {
-  "name": "pulse-19",
+  "name": "healthscope",
   "private": true,
+  "description": "HealthScope: Global Health Analytics Platform",
+  "homepage": "https://aditya090908.github.io/healthscope/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aditya090908/healthscope.git"
+  },
   "version": "1.0.0",
   "type": "module",
   "author": "Aditya090908",
@@ -9,7 +15,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "node scripts/check-imports.mjs"
+    "check": "node scripts/check-imports.mjs",
+    "test": "node scripts/check-journeys.mjs"
   },
   "dependencies": {
     "d3-geo": "^3.1.2",

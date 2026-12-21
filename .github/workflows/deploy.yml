@@ -1,5 +1,5 @@
 
-name: Deploy Pulse 19 to GitHub Pages
+name: Deploy HealthScope to GitHub Pages
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Pulse 19
+      - name: Build HealthScope
         run: npm run build
         env:
           VITE_API_BASE_URL: https://pulse-19.onrender.com

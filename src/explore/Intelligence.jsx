@@ -1,6 +1,7 @@
 import { lazy,Suspense,useMemo,useState } from 'react';
-import {Activity,ArrowRight,ArrowUp,ArrowUpRight,ChevronLeft,ChevronRight,RefreshCw,Search} from 'lucide-react';
+import {ArrowRight,ArrowUp,ArrowUpRight,ChevronLeft,ChevronRight,RefreshCw,Search} from 'lucide-react';
 import { Counter,Reveal } from '../components/common/Reveal.jsx';
+import { HealthMark } from '../components/common/Logo.jsx';
 import { DataNoticeBar } from '../components/common/DataStatus.jsx';
 import { reportUrl } from '../services/whoApi.js';
 import { FeedState,PlaceResults } from './Locations.jsx';
@@ -166,14 +167,14 @@ export default function Intelligence({who,cdc,tour}){
         ['https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/','NASA Earth Observatory','Blue Marble and Black Marble historical composites. Sunlight and cloud movement are illustrative.']
       ].map(([url,name,note])=><a className="source-line" key={name} href={url} target="_blank" rel="noreferrer"><strong>{name}</strong><span>{note}</span><ArrowUpRight/></a>)}
       <div className="about">
-        <h2>About PULSE-19<span>.</span></h2>
-        <p>Find a place on the globe and read the original health reports that name it. The explorer checks its feeds every five minutes while visible. Cached results keep their last successful check time. Demo data stays separate in the dashboard.</p>
+        <h2>About HealthScope<span>.</span></h2>
+        <p>HealthScope brings geographic exploration and public health reporting together. Find a place on the globe and read the original reports that name it. The explorer checks its feeds every five minutes while visible. Cached results keep their last successful check time. Demo data stays separate in the dashboard.</p>
       </div>
       <DataNoticeBar/>
     </section>
     <footer className="end">
-      <div className="between"><span><Activity size={16}/> Built by Aditya Kumar</span><button onClick={()=>tour.go(0)}>Back to Earth <ArrowUp size={16}/></button></div>
-      <Reveal><div className="wordmark">PULSE<span>-</span>19</div></Reveal>
+      <div className="between"><span><HealthMark className="h-6 w-6"/> HealthScope · Built by Aditya Kumar</span><button onClick={()=>tour.go(0)}>Back to Earth <ArrowUp size={16}/></button></div>
+      <Reveal><div className="wordmark">Health<span>Scope</span></div></Reveal>
     </footer>
   </div>;
 }

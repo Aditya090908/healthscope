@@ -78,7 +78,7 @@ export default function CountryPanel() {
   const close = () => selectCountry(null);
 
   return (
-    <div className="pulse-print-hide fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="country-panel-title">
+    <div className="healthscope-print-hide fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="country-panel-title">
       <button type="button" aria-label="Close country details" tabIndex={-1} onClick={close} className="absolute inset-0 animate-fade-in bg-canvas/70 backdrop-blur-[2px]" />
       <aside ref={panelRef} tabIndex={-1} className="relative flex h-full w-full animate-slide-in-right outline-none focus:outline-none flex-col overflow-y-auto border-l border-line-strong bg-panel shadow-panel sm:w-[520px]">
         <header className="sticky top-0 z-10 flex items-start gap-4 border-b border-line bg-panel/95 px-5 py-4 backdrop-blur">
@@ -219,7 +219,7 @@ export default function CountryPanel() {
         )}
 
         <div className="mt-auto flex flex-wrap gap-2 border-t border-line px-5 py-4">
-          <Button icon={Download} onClick={() => downloadCsv(`pulse19-${row.iso.toLowerCase()}-outbreaks.csv`, row.outbreaks, OUTBREAK_COLUMNS)}>
+          <Button icon={Download} onClick={() => downloadCsv(`healthscope-${row.iso.toLowerCase()}-outbreaks.csv`, row.outbreaks, OUTBREAK_COLUMNS)}>
             Export outbreaks CSV
           </Button>
           <Button variant="ghost" onClick={close}>

@@ -94,7 +94,7 @@ export default function AlertsPage() {
               icon={Download}
               onClick={() =>
                 downloadCsv(
-                  'pulse19-alerts.csv',
+                  'healthscope-alerts.csv',
                   filtered,
                   ALERT_COLUMNS,
                 )

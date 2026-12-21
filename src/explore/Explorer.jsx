@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Search, Globe2, Menu, Minus, Pause
 import { useJourney, usePointer } from './useScene.js';
 import { cdcData, useFeed, whoData } from './feeds.js';
 import { LocationPanel, SearchDialog } from './Locations.jsx';
+import { HealthMark } from '../components/common/Logo.jsx';
 import { scenePlace } from './journey.js';
 import Intelligence from './Intelligence.jsx';
 import './explore.css';
@@ -18,11 +19,8 @@ function Title({lines,split=false}){
 function Header({tour,search}) {
   const [menu,setMenu]=useState(false);
   return <header className="site-nav" onKeyDown={e=>{if(e.key==='Escape')setMenu(false);}}>
-    <button className="brand" onClick={()=>{setMenu(false);tour.go(0);}} aria-label="PULSE-19 home">
-      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
-        <circle cx="18" cy="18" r="16"/><ellipse cx="18" cy="18" rx="8" ry="16" transform="rotate(24 18 18)"/>
-        <path d="M2 18H12L16 10 20 26 24 18H34" strokeWidth="2"/>
-      </svg><span>PULSE<span>–</span>19</span></button>
+    <button className="brand" onClick={()=>{setMenu(false);tour.go(0);}} aria-label="HealthScope home">
+      <HealthMark/><span>HealthScope</span></button>
     <nav aria-label="Sections" className={menu?'open':''}>
       {navigation.map(([label,id])=><button key={id} aria-current={tour.nav===label?'location':undefined}
         onClick={()=>{setMenu(false);if(id==='globe')tour.go(2);else tour.section(id);}}>{label}</button>)}
@@ -71,7 +69,7 @@ export default function Explorer({motion}) {
           </Suspense>
           <div className="veil haze-a"/><div className="veil haze-b"/>
           <div className="opening" aria-hidden={panel||step!==0} inert={panel||step!==0?'':undefined}>
-            <div className="eyebrow">Global health intelligence</div>
+            <div className="eyebrow">Global Health Analytics Platform</div>
             <h1 aria-label="The world is connected."><Title split lines={['The world is','connected.']}/></h1>
             <p className="standfirst">Explore public health reports across borders, from a global view down to the places they name.</p>
             <div className="actions">

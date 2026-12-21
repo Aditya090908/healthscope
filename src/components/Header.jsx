@@ -1,5 +1,6 @@
 import React from 'react';
-import { Radio, Globe, Github, RefreshCw, Bell, Download, Printer, Sun, Moon, Command, ShieldCheck } from 'lucide-react';
+import { HealthMark } from './common/Logo.jsx';
+import { Globe, Github, RefreshCw, Bell, Download, Printer, Sun, Moon, Command, ShieldCheck } from 'lucide-react';
 
 export default function Header({
   selectedCountry,
@@ -22,7 +23,7 @@ export default function Header({
         {/* Brand / Logo + Demo Badge */}
         <div className="flex items-center gap-3">
           <div className="relative h-11 w-11 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-[0_0_20px_rgba(6,182,212,0.4)] border border-cyan-300/30">
-            <Radio className="h-6 w-6 text-white animate-pulse" />
+            <HealthMark className="h-7 w-7 text-white" />
             <span className="absolute -top-1 -right-1 flex h-3 w-3">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-3 w-3 bg-cyan-300"></span>
@@ -31,7 +32,7 @@ export default function Header({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-black tracking-tight text-white flex items-center gap-1.5">
-                PULSE<span className="text-cyan-400">19</span>
+                HealthScope
                 <span className="text-xs text-slate-400 font-sans font-normal border border-slate-800 px-1.5 py-0.5 rounded bg-slate-900/60">
                   OBSERVATORY
                 </span>

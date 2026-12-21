@@ -1,5 +1,5 @@
 /**
- * PULSE 19 - Local Data Engine & Analytics Utilities
+ * HealthScope - Local Data Engine & Analytics Utilities
  * Single Source of Truth Calculation Engine
  */
 
@@ -105,7 +105,7 @@ export function generateRankings(countries = [], metric = 'cases') {
 /**
  * Pure client-side CSV Export utility
  */
-export function exportToCSV(countries = [], filename = 'pulse19_epidemiological_dataset.csv') {
+export function exportToCSV(countries = [], filename = 'healthscope_epidemiological_dataset.csv') {
   const headers = [
     'Rank',
     'Country',

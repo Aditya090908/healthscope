@@ -49,11 +49,11 @@ export default function OverviewPage() {
   return (
     <>
       <PageHeader
-        title="Global health intelligence"
+        title="Global Health Analytics Platform"
         description="Monitor outbreaks, country risk and disease trends across 40 monitored countries. Every figure on this dashboard comes from a simulated demonstration dataset."
         actions={
           <>
-            <Button icon={Download} onClick={() => downloadCsv('pulse19-outbreaks.csv', outbreaks, OUTBREAK_COLUMNS)}>
+            <Button icon={Download} onClick={() => downloadCsv('healthscope-outbreaks.csv', outbreaks, OUTBREAK_COLUMNS)}>
               Export CSV
             </Button>
             <Button icon={Printer} onClick={printReport}>

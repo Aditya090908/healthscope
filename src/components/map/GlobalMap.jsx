@@ -120,7 +120,7 @@ export default function GlobalMap({
               const row = code != null ? byCode.get(code) : null;
               return row ? rowTooltip(row, m, theme) : emptyTooltip(feature.properties?.name ?? 'Unknown territory');
             },
-            { sticky: true, className: 'pulse-tooltip', direction: 'top', offset: [0, -10], opacity: 1 },
+            { sticky: true, className: 'healthscope-tooltip', direction: 'top', offset: [0, -10], opacity: 1 },
           );
           layer.on('click', () => {
             if (code != null && live.current.rowsByCode.has(code)) live.current.onSelect?.(code);
@@ -168,13 +168,13 @@ export default function GlobalMap({
       const latlng = [country.lat, country.lng];
 
       if (row.risk.level === 'critical') {
-        L.circleMarker(latlng, { radius: radius + 6, color, weight: 1.2, fill: false, className: 'pulse-ring', interactive: false }).addTo(markers);
+        L.circleMarker(latlng, { radius: radius + 6, color, weight: 1.2, fill: false, className: 'healthscope-ring', interactive: false }).addTo(markers);
       }
       if (selectedCode === row.code) {
         L.circleMarker(latlng, { radius: radius + 5, color: t.accent, weight: 2, fill: false, interactive: false }).addTo(markers);
       }
       const marker = L.circleMarker(latlng, { radius, color, weight: 1.5, fillColor: color, fillOpacity: 0.38 });
-      marker.bindTooltip(rowTooltip(row, metricMeta, t), { className: 'pulse-tooltip', direction: 'top', offset: [0, -radius], opacity: 1 });
+      marker.bindTooltip(rowTooltip(row, metricMeta, t), { className: 'healthscope-tooltip', direction: 'top', offset: [0, -radius], opacity: 1 });
       marker.on('click', () => live.current.onSelect?.(row.code));
       marker.on('mouseover', () => marker.setStyle({ fillOpacity: 0.6, weight: 2.2 }));
       marker.on('mouseout', () => marker.setStyle({ fillOpacity: 0.38, weight: 1.5 }));
@@ -205,7 +205,7 @@ export default function GlobalMap({
     <div className={`relative overflow-hidden ${className}`} style={{ height }}>
       <div
         ref={containerRef}
-        className="pulse-map h-full w-full"
+        className="healthscope-map h-full w-full"
         role="application"
         aria-label="Interactive global outbreak map. The same figures are listed on the Country intelligence page."
       />

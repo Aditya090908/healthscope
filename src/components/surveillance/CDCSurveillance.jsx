@@ -360,7 +360,7 @@ export default function CDCSurveillance() {
     const link = document.createElement('a');
 
     link.href = url;
-    link.download = `pulse19-cdc-week-${data?.reporting_week || 'latest'}.csv`;
+    link.download = `healthscope-cdc-week-${data?.reporting_week || 'latest'}.csv`;
 
     document.body.appendChild(link);
     link.click();

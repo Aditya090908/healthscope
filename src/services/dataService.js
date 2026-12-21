@@ -1,6 +1,6 @@
 // Data access layer.
 //
-// PULSE-19 ships with a simulated dataset and has no live API configured.
+// HealthScope's dashboard snapshot is simulated. WHO and CDC clients load independently.
 // To connect a real source later, return a snapshot with the same shape from
 // `loadSnapshot` (see src/data/generateSnapshot.js) and set `meta.simulated` to false.
 
