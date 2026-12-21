@@ -12,7 +12,7 @@ import Button from './Button.jsx';
 export function DataNoticeBar() {
   return (
     <div className="border-b border-accent/30 bg-accent/10 px-4 py-1.5 text-center text-xs text-accent-fg">
-      Demo dashboard metrics are simulated. WHO outbreak reports
+      <strong>Demo data</strong> · Dashboard metrics are simulated. WHO outbreak reports
       and CDC surveillance are sourced from external APIs.
       CDC figures are provisional. Not for medical, policy or
       operational decisions.
@@ -34,7 +34,7 @@ export function StatusIndicator({ className = '' }) {
         aria-hidden="true"
       />
 
-      Simulated dashboard metrics
+      Demo data · Simulated dashboard metrics
 
       <span
         className="h-3 w-px bg-accent/40"
@@ -103,7 +103,7 @@ export function DataStatusBar() {
  */
 const PROVENANCE = [
   {
-    tag: 'Simulated',
+    tag: 'Demo data',
     what: 'Overview outbreak cases, fatalities, recoveries, trends and risk scores',
     how: 'Generated from a seeded demonstration model in this application.',
   },

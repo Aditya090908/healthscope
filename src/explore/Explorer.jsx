@@ -1,9 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Activity, ArrowDown, ArrowUp, ArrowUpRight, ArrowRight, ChevronLeft, ChevronRight, Pause, Play, RefreshCw } from 'lucide-react';
-import Globe from './Globe.jsx';
+import { useScene, useSimpleScene, usePointer } from './useScene.js';
+import '@fontsource-variable/sora';
 import { cdcData, useFeed, whoData } from './feeds.js';
 import { reportUrl } from '../services/whoApi.js';
 import './explore.css';
+
+const Globe = lazy(() => import('./Globe.jsx'));
+
+function Headline({ lines, className }) {
+  return <span className={className}>
+    {lines.map(line => <span className="headline-row" key={line}>
+      {line.split(' ').map((word,i) => <span key={word} className="word">
+        <span className="word-inner">{i ? ' ' : ''}{word}</span>
+      </span>)}
+    </span>)}
+  </span>;
+}
 
 const chapters = ['Global map', 'Disease trends', 'Reports'];
 
@@ -38,7 +51,7 @@ function Trends({ feed }) {
         {values.map((item,i) => (
           <div className="measure" key={i}>
             <span>{year-i}</span>
-            <div>{typeof item?.value === 'number' && <i style={{width: (100*item.value/max)+'%'}} />}</div>
+            <div>{typeof item?.value === 'number' && <i style={{transform: 'scaleX('+(item.value/max)+')'}} />}</div>
             <strong>{item?.value?.toLocaleString('en-US') ?? item?.flag_meaning ?? 'Unavailable'}</strong>
           </div>
         ))}
@@ -73,7 +86,7 @@ function Reports({ feed, index, onSelect }) {
       <Source feed={feed} label="WHO" />
       <div className="actions">
         <a className="glass" href="#/alerts">All reports <ArrowUpRight /></a>
-        <a className="text-link" href="#/map">Simulated map <ArrowRight /></a>
+        <a className="text-link" href="#/map">Demo data map <ArrowRight /></a>
       </div>
     </>
   );
@@ -82,7 +95,9 @@ function Reports({ feed, index, onSelect }) {
 export default function Explorer() {
   const [chapter, setChapter] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const simple = useSimpleScene();
+  const root = useRef(null);
+  const travel = useRef(0);
   const [selectedId, setSelectedId] = useState(null);
   const [needCDC, setNeedCDC] = useState(false);
   const who = useFeed(whoData);
@@ -91,64 +106,62 @@ export default function Explorer() {
   const index = Math.max(0,reports.findIndex(report => report.id === selectedId));
   const progress = useRef(0);
   const sections = useRef([]);
-  const scrollTo = i => sections.current[i].scrollIntoView({behavior:reduced ? 'instant' : 'smooth'});
+  const scrollTo = useScene({ root, sections, progress, travel, simple, paused, setChapter, setNeedCDC });
+  usePointer(root,!simple && !paused);
   function select(id) {
     setSelectedId(id);
     if (chapter !== 2) scrollTo(2);
   }
 
-  useEffect(() => {
-    const media = matchMedia('(prefers-reduced-motion: reduce)');
-    const preference = () => setReduced(media.matches);
-    const update = () => {
-      const [a,b,c] = sections.current.map(el => el.offsetTop);
-      const n = scrollY < b ? (scrollY-a)/(b-a) : 1 + (scrollY-b)/(c-b);
-      progress.current = Math.max(0,Math.min(2,n));
-      setChapter(Math.round(progress.current));
-      if (n > .06) setNeedCDC(true);
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    sections.current.forEach(el => observer.observe(el));
-    media.addEventListener('change',preference);
-    window.addEventListener('scroll',update,{passive:true});
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll',update);
-      media.removeEventListener('change',preference);
-    };
-  }, []);
+  function globe(staticChapter) {
+    return <Suspense fallback={null}>
+      <Globe progress={progress} travel={travel} reports={reports} selected={reports[index]} onSelect={select}
+        paused={paused} reduced={simple} chapter={staticChapter ?? chapter} />
+    </Suspense>;
+  }
 
   return (
-    <div className={'orbit chapter-'+chapter+(paused ? ' paused' : '')}>
+    <div ref={root} className={'orbit chapter-'+chapter+(paused ? ' paused' : '')+(simple ? ' simple' : ' cinematic')}>
+      <div className="sky" aria-hidden="true"><div className="stars" /></div>
+      <div className="journey-meter" aria-hidden="true" />
+      <div className="cursor-light" aria-hidden="true" />
       <header>
-        <button className="brand" onClick={() => scrollTo(0)} aria-label="PULSE-19 home"><Activity /> PULSE-19</button>
+        <button className="brand" onClick={() => scrollTo(0)} aria-label="PULSE-19 home"><Activity /><span>PULSE<span className="brand-dash">-</span>19</span></button>
         <nav aria-label="Explore PULSE-19">
           <button aria-current={chapter===0} onClick={() => scrollTo(0)}>Explore</button>
           <button aria-current={chapter===2} onClick={() => scrollTo(2)}>WHO reports</button>
           <button aria-current={chapter===1} onClick={() => scrollTo(1)}>CDC surveillance</button>
         </nav>
-        <a href="#/overview" className="dashboard"><span><em>Open </em>dashboard</span><ArrowUpRight /></a>
+        <a href="#/overview" className="dashboard" data-magnet><span><em>Open </em>dashboard</span><ArrowUpRight /></a>
       </header>
-      <Globe progress={progress} reports={reports} selected={reports[index]} onSelect={select}
-        paused={paused} reduced={reduced} chapter={chapter} />
+      {!simple && globe()}
       <main>
         {chapters.map((name,i) => (
-          <section key={name} aria-label={name} ref={el => { sections.current[i]=el; }}>
-            <div className="copy">
-              {i===0 ? <>
-                <div className="kicker">Global overview</div>
-                <h1>Global health<br/>intelligence<b>.</b></h1>
-                <p>Track outbreaks and U.S. disease trends.</p>
-                <div className="actions">
-                  <button className="glass" onClick={() => scrollTo(2)}>Explore map <ArrowRight /></button>
-                  <button className="connection" onClick={who.error ? who.refresh : () => scrollTo(2)}>
-                    <i data-ready={!!reports.length && !who.error} />
-                    {who.error ? 'Retry WHO feed' : who.loading ? 'Connecting to WHO' : reports.length ? 'WHO reports' : 'No WHO reports'}
-                  </button>
-                </div>
-              </> : i===1 ? <Trends feed={cdc} /> : <Reports feed={who} index={index} onSelect={select} />}
+          <section key={name} aria-label={name} className={i===0?'hero':'feed-section'} ref={el => { sections.current[i]=el; }}>
+            <div className="stage">
+              {simple && globe(i)}
+              {i===0 && <>
+                <div className="veil veil-near" aria-hidden="true" />
+                <div className="veil veil-far" aria-hidden="true" />
+              </>}
+              <div className="copy">
+                {i===0 ? <>
+                  <div className="kicker"><Activity aria-hidden="true" /> Global health intelligence</div>
+                  <h1 aria-label="THE WORLD IS ALWAYS CHANGING. STAY AHEAD OF WHAT'S NEXT.">
+                    <Headline className="first-line" lines={['THE WORLD','IS ALWAYS','CHANGING.']} />
+                    <Headline className="next-line" lines={['STAY AHEAD',"OF WHAT'S",'NEXT.']} />
+                  </h1>
+                  <div className="actions">
+                    <button className="glass" data-magnet onClick={() => scrollTo(2)}>Explore map <ArrowRight /></button>
+                    <button className="connection" onClick={who.error ? who.refresh : () => scrollTo(2)}>
+                      <i data-ready={!!reports.length && !who.error} />
+                      {who.error ? 'Retry WHO feed' : who.loading ? 'Connecting to WHO' : reports.length ? 'WHO reports' : 'No WHO reports'}
+                    </button>
+                  </div>
+                </> : i===1 ? <Trends feed={cdc} /> : <Reports feed={who} index={index} onSelect={select} />}
+              </div>
             </div>
+            {simple && i===0 && <p className="still-message">STAY AHEAD OF WHAT'S NEXT.</p>}
           </section>
         ))}
       </main>
@@ -156,7 +169,7 @@ export default function Explorer() {
         <button className="scroll-cue" onClick={() => scrollTo((chapter+1)%3)}>
           {chapter===2 ? <ArrowUp /> : <ArrowDown />} {chapter===2 ? 'Back to top' : 'Scroll to explore'}
         </button>
-        {!reduced && <button className="motion" aria-label={paused?'Resume animation':'Pause animation'} onClick={() => setPaused(!paused)}>
+        {!simple && <button className="motion" aria-label={paused?'Resume animation':'Pause animation'} onClick={() => setPaused(!paused)}>
           {paused ? <Play size={14}/> : <Pause size={14}/>}
         </button>}
         <nav aria-label="Chapters">

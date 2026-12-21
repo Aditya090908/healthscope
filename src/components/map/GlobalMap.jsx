@@ -141,6 +141,9 @@ export default function GlobalMap({
 
     return () => {
       observer.disconnect();
+      // Leaflet 1.9 leaves a 250 ms zoom callback pending after remove().
+      // Its guard must be false before it can touch the detached map pane.
+      if (map._animatingZoom) map._animatingZoom = false;
       map.remove();
       mapState.current = { map: null, geo: null, markers: null };
     };

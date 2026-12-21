@@ -3,7 +3,7 @@
 import { COUNTRY_BY_CODE } from '../data/countries.js';
 import { DISEASE_BY_ID } from '../data/diseases.js';
 
-const SOURCE_LABEL = 'SIMULATED DEMO DATA';
+const SOURCE_LABEL = 'Demo data (simulated)';
 
 const escapeCell = (value) => {
   if (value == null) return '';

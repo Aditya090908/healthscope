@@ -33,11 +33,12 @@ const float PI = 3.14159265;
 void main() {
   vec2 p = (gl_FragCoord.xy - sphere.xy) / sphere.z;
   float d = length(p);
-  float sun = clamp(.58 + dot(p, vec2(-.38,.42)), .13, 1.);
-  vec3 halo = vec3(.18,.52,1.) * sun;
+  float sun = clamp(.44 + dot(p, vec2(-.37,.58)), .07, 1.);
+  vec3 halo = mix(vec3(.31,.19,.92),vec3(.01,.72,1.),smoothstep(-.65,.65,p.y-p.x*.6))*sun;
   if (d >= 1.) {
     float edge = (d-1.) * min(sphere.z, 850.);
-    color = vec4(halo * (exp(-edge*.082)*.46 + exp(-edge*.48)*.64), 1.);
+    float aura = exp(-edge*.036)*.45 + exp(-edge*.28)*.86;
+    color = vec4(halo*aura,min(1.,sun*aura));
     return;
   }
   float z = sqrt(1. - d*d);
@@ -47,17 +48,19 @@ void main() {
   vec3 raw = textureLod(night, uv, 0.).rgb;
   float light = max(0., raw.r - .09 - raw.b*.25);
   float glow = max(0., textureLod(night, uv, 2.2).r - .16);
-  vec3 gold = vec3(1.,.50,.095);
-  vec3 earth = vec3(.78,.84,.68) * raw * (.66 + .82*sun);
-  earth += gold * (light * 1.7 + glow * 1.25) + vec3(.42,.24,.06)*smoothstep(.38,.9,light);
+  vec3 surface = vec3(.08,.53,1.) * raw.b * (.5+sun);
+  vec3 earth = surface + vec3(.012,.032,.059);
+  earth += vec3(.13,.79,1.) * (light*1.88+glow*1.54);
+  earth += vec3(.87,.81,.75)*smoothstep(.33,.85,light);
   float cloud = textureLod(clouds, uv + vec2(drift,0.), 0.).r;
   float detail = textureLod(clouds, uv*3. + vec2(drift, .12), 0.).r;
-  earth += vec3(.85,.88,.92)*cloud*(.14 + sun*sun*.58)*(.62+detail*1.3);
+  earth += vec3(.54,.81,1.)*cloud*(.12 + sun*sun*.75)*(.64+detail*1.4);
   // Ten degree graticule, softened at grazing angles.
   vec2 grid = uv * vec2(36.,18.);
   vec2 line = abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(.0001));
-  earth += .085 * (1.-smoothstep(.0,.85,min(line.x,line.y))) * smoothstep(.15,.45,z);
-  earth += halo * (.28*exp(-z*4.) + .94*exp(-z*15.));
+  earth += vec3(.012,.089,.13) * (1.-smoothstep(.0,.85,min(line.x,line.y))) * smoothstep(.15,.45,z);
+  earth *= .46 + .62*sun;
+  earth += halo * (.48*exp(-z*3.) + 1.27*exp(-z*11.));
   earth += sun * vec3(.63,.81,1.) * exp(-z*23.);
   color = vec4(earth, 1.);
 }`;
@@ -134,9 +137,9 @@ function software(canvas, image) {
           const row = Math.min(1023, Math.floor(512-Math.asin(v*c+z*s)*1024/Math.PI));
           const i = (row*2048+col)*4, j = (y*width+x)*4;
           const edge = Math.exp(-z*8);
-          result.data[j] = pixels[i]*1.35 + edge*60;
-          result.data[j+1] = pixels[i+1] + edge*155;
-          result.data[j+2] = pixels[i+2]*.86 + edge*255;
+          result.data[j] = pixels[i]*.3 + edge*60;
+          result.data[j+1] = pixels[i]*1.2 + edge*180;
+          result.data[j+2] = pixels[i+2]+pixels[i]*.58 + edge*255;
           result.data[j+3] = 255;
         }
       }
@@ -146,8 +149,8 @@ function software(canvas, image) {
   };
 }
 
-export async function createEarth(canvas, fallback) {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
+export async function createEarth(canvas, fallback, signal) {
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false });
   const small = !gl || innerWidth < 700 || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096;
   const load = async file => {
     const image = new Image();
@@ -156,11 +159,15 @@ export async function createEarth(canvas, fallback) {
     return image;
   };
   const night = await load(small ? 'earth-small' : 'earth-night');
+  signal.throwIfAborted();
   if (gl) {
     try {
-      const gpu = renderer(gl, [night, await load('clouds')]);
+      const clouds = await load('clouds');
+      signal.throwIfAborted();
+      const gpu = renderer(gl, [night, clouds]);
       return { ...gpu, canvas, gpu: true };
     } catch (e) {
+      signal.throwIfAborted();
       console.warn('Using the lightweight globe', e);
     }
   }

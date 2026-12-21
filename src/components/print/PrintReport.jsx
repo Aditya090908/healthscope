@@ -26,7 +26,7 @@ export default function PrintReport() {
     <div className="pulse-print-only bg-white p-0 text-[12px] text-black">
       <h1 className="text-2xl font-bold">PULSE-19 situation report</h1>
       <div className="mt-2 border-2 border-black px-3 py-2 text-[12px] font-semibold">
-        SIMULATED DEMONSTRATION DATA. These figures are invented. They are not live, verified or suitable for medical, policy or operational decisions.
+        Demo data · SIMULATED DEMONSTRATION DATA. These figures are invented. They are not live, verified or suitable for medical, policy or operational decisions.
       </div>
       <p className="mt-2 text-[11px]">
         Data reference date: {formatDate(meta.referenceDate)}. Report generated: {formatDateTime(syncedAt)}. Source: {meta.label}.

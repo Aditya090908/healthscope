@@ -55,7 +55,7 @@ export function SimulatedTag({ className = '' }) {
       className={`inline-flex items-center rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium text-accent-fg ${className}`}
       title="Generated demonstration data, not a live or verified source"
     >
-      Simulated
+      Demo data
     </span>
   );
 }

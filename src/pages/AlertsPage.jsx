@@ -111,6 +111,7 @@ export default function AlertsPage() {
       <WHOReports />
 
       {/* EXISTING SIMULATED ALERT STATISTICS */}
+      <h2 className="mb-3 text-sm font-semibold text-ink">Local alerts · Demo data</h2>
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ['Unread', unreadCount],
