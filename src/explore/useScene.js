@@ -81,10 +81,13 @@ export function useJourney(root,motion,whoTime,cdcTime) {
         }
       }});
       timeline.current=tl;
+      // At zero opacity Chromium can discard both mist textures. Keeping one
+      // alpha level avoids rasterizing them again on the first reverse frame.
+      const hazeFloor=1/255;
       tl.to(camera,{t:duration,duration,onUpdate:()=>sync(camera.t)},0)
        .to('.star-layer',{scale:1.23,yPercent:-6,xPercent:-4,duration:3},0)
-       .to('.haze-a',{xPercent:47,yPercent:22,scale:1.52,opacity:0,duration:.83},0)
-       .to('.haze-b',{xPercent:-64,yPercent:34,scale:1.3,opacity:0,duration:.95},0)
+       .to('.haze-a',{xPercent:47,yPercent:22,scale:1.52,opacity:hazeFloor,duration:.83},0)
+       .to('.haze-b',{xPercent:-64,yPercent:34,scale:1.3,opacity:hazeFloor,duration:.95},0)
        .to('.opening',{yPercent:-19,opacity:0,duration:.32},.17)
        .fromTo('.second-title .title-row',{yPercent:90,opacity:0},{yPercent:0,opacity:1,stagger:.08,duration:.22},.51)
        .to('.second-title',{scale:1.08,duration:.4},.79)

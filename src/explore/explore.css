@@ -49,8 +49,8 @@ html:has(.finder[open]) { overflow:hidden }
 /* One continuous scene. The document remains the only page scroller. */
 .cinematic .journey { height:calc(100vh * var(--travel)) }
 .journey { position:relative }
-.cinematic .journey-meter,.cinematic .star-layer,.cinematic .veil { will-change:transform }
-.cinematic .opening,.cinematic .second-title,.cinematic .title-row { will-change:transform,opacity }
+.cinematic .journey-meter,.cinematic .star-layer { will-change:transform }
+.cinematic .veil,.cinematic .opening,.cinematic .second-title,.cinematic .title-row { will-change:transform,opacity }
 .cinematic .site-nav::before { will-change:opacity }
 /* Prepare the blur with the opening scene instead of compiling it on the
    first wheel event. This is below a single 8-bit opacity step. */
