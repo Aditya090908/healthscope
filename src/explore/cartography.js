@@ -27,7 +27,7 @@ const shapes=countries.map(place=>{
   return {place,shape:{type:'MultiPolygon',coordinates},parts:coordinates.map(preparePolygon)};
 }).sort((a,b)=>a.place.radius-b.place.radius);
 
-function traceBorders(ctx,path,c) {
+function traceBorders(ctx,path,c,inMotion) {
   const s=Math.sin(c.lat*radians),co=Math.cos(c.lat*radians);
   const u=Math.sin(c.lon*radians),v=Math.cos(c.lon*radians);
   return ({rings,polygon})=>{
@@ -55,7 +55,7 @@ function traceBorders(ctx,path,c) {
       for(let i=0;i<ring.length-3;i+=3){
         const x=c.x+c.r*(ring[i]*v-ring[i+2]*u);
         const y=c.y-c.r*(ring[i+1]*co-(ring[i]*u+ring[i+2]*v)*s);
-        if(i && (x-lastX)**2+(y-lastY)**2<1)continue;
+        if(inMotion && i && (x-lastX)**2+(y-lastY)**2<1)continue;
         if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
         lastX=x;lastY=y;
       }
@@ -88,7 +88,7 @@ const contains = (point,w,h,margin=0) => point.visible && point.x>margin && poin
 export function cartographer(canvas) {
   const ctx=canvas.getContext('2d');
   const projection=geoOrthographic().precision(.6);
-  const path=geoPath(projection,ctx);
+  const path=geoPath(projection);
   let labels=[],blank=true;
   function hit(x,y,c) {
     const label=labels.find(l=>Math.abs(l.x-x)<l.size && Math.abs(l.y-y)<14);
@@ -102,9 +102,9 @@ export function cartographer(canvas) {
     const size=r/Math.min(w,h);
     const mobile=w<801 && h>w;
     projection.rotate([-lon,-lat]).scale(r).translate([c.x,c.y]);
-    if(strength<.02 && blank)return;
     const px=Math.round(w*scale), py=Math.round(h*scale);
     if(canvas.width!==px||canvas.height!==py){ canvas.width=px; canvas.height=py; }
+    if(strength<.02 && blank)return;
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,w,h);
     projection.clipExtent([[0,0],[w,h]]);
@@ -130,26 +130,36 @@ export function cartographer(canvas) {
       }
     }
     {
-      const active=[];
-      const trace=inMotion && size<=5 ? traceBorders(ctx,path,c) : null;
-      const drawOutline=({shape,parts})=>trace?parts.forEach(trace):path(shape);
-      ctx.beginPath();
+      const borders=new Path2D(),active=[];
+      // Keep the same projection when motion settles. Switching the whole
+      // world back to D3 at each stop caused a visible pause and border shift.
+      const trace=size<=5 ? traceBorders(borders,path,c,inMotion) : null;
+      path.context(borders);
       for(const entry of shapes){
         const {place}=entry;
         if(size>2.5 && place!==route.country &&
           !contains(project(place.coords,c),w,h,-r*Math.max(place.radius*1.7,.24)))continue;
-        drawOutline(entry);
-        if (selected && (place.name===(selected.country||selected.name) ||
-          (selected.kind==='Continent' && selected.name===place.region))) active.push(entry);
+        const highlighted=selected && (place.name===(selected.country||selected.name) ||
+          (selected.kind==='Continent' && selected.name===place.region));
+        if(highlighted){
+          // Reuse this exact path for the border, fill and selection stroke.
+          const area=new Path2D();
+          path.context(area);
+          if(trace)entry.parts.forEach(traceBorders(area,path,c,inMotion));
+          else path(entry.shape);
+          path.context(borders);
+          borders.addPath(area);
+          active.push(area);
+        } else if(trace)entry.parts.forEach(trace);
+        else path(entry.shape);
       }
       ctx.lineWidth=.84;
       ctx.strokeStyle='rgba(246,235,208,.56)';
-      ctx.stroke();
-      for (const entry of active) {
-        ctx.beginPath();drawOutline(entry);
-        ctx.fillStyle='#eac77422';ctx.fill();
+      ctx.stroke(borders);
+      for (const area of active) {
+        ctx.fillStyle='#eac77422';ctx.fill(area);
         ctx.strokeStyle='#f8c985';ctx.lineWidth=selected.kind==='Continent'?1:1.8;
-        ctx.stroke();
+        ctx.stroke(area);
       }
     }
     // Candidate labels use projected coordinates and collision checks, never

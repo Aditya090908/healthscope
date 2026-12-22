@@ -28,6 +28,17 @@ try {
     assert.equal(route.stops[4],country);
     assert.ok(searchPlaces(country.name).includes(country),country.name);
     assert.ok(route.options.every(p=>p.country===country.name));
+    for(let i=0;i<route.last;i++){
+      const start=pose(route,i),end=pose(route,i+1);
+      // Continuous scrolling should move the camera on both sides of a stop.
+      assert.notDeepEqual(pose(route,i+.04),start,country.name+' stalled after '+i);
+      assert.notDeepEqual(pose(route,i+.96),end,country.name+' stalled before '+(i+1));
+    }
+    // Cross the opposite meridian while reversing out of a selected country.
+    const offset=wrap(country.coords[0]-86+180);
+    const left=destination(w,h,1.5,route,offset-.01);
+    const right=destination(w,h,1.5,route,offset+.01);
+    assert.ok(Math.abs(wrap(right.lon-left.lon))<.02,country.name+' changed arc');
     for(let t=2;t<=route.last;t+=.25){
       const c=pose(route,t);
       assert.ok(Number.isFinite(c.lon+c.lat+c.r)&&c.r>0,country.name);

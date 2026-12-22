@@ -7,6 +7,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { itinerary,sceneAt } from './journey.js';
 
 gsap.registerPlugin(ScrollTrigger);
+// Keep the shared clock from jumping a large distance after a missed frame.
+gsap.ticker.lagSmoothing(80,32);
 export const duration=5.45;
 export function useJourney(root,motion,whoTime,cdcTime) {
   const [step,setStep]=useState(0);
@@ -19,8 +21,9 @@ export function useJourney(root,motion,whoTime,cdcTime) {
   useLayoutEffect(()=>{
     const page=root.current;
     const host=page.querySelector('.journey');
+    const stage=host.querySelector('.stage');
     const meter=page.querySelector('.journey-meter');
-    let total=0, stops=[], raf, tick, destroyed=false;
+    let total=0, stops=[], raf, tick, destroyed=false, lastNav;
     function measure() {
       total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
       stops=[...page.querySelectorAll('[data-section]')].map(el=>[el.getBoundingClientRect().top+scrollY,el.dataset.section]);
@@ -30,33 +33,47 @@ export function useJourney(root,motion,whoTime,cdcTime) {
       const y=scrollY;
       page.classList.toggle('is-scrolled',y>24);
       meter.style.transform='scaleX('+Math.min(1,y/total)+')';
-      setNav(stops.filter(([at])=>at<=y+innerHeight*.42).at(-1)?.[1]||'Globe');
+      const threshold=y+innerHeight*.42;
+      const next=stops.findLast(([at])=>at<=threshold)?.[1]||'Globe';
+      if(next!==lastNav){lastNav=next;setNav(next);}
     }
     function schedule(){
       if(destroyed||raf)return;
       raf=requestAnimationFrame(()=>{
         raf=null;measure();
-        if(enabled)ScrollTrigger.refresh();
+        // Feed updates can move the sections below the globe. Only a change
+        // in stage height alters the scrub range, so leave active scrubs alone.
+        const trigger=timeline.current?.scrollTrigger;
+        if(trigger && Math.abs(trigger.end-trigger.start-stage.offsetHeight*duration)>1)trigger.refresh();
       });
     }
     const ctx=gsap.context(()=>{
       if(!enabled)return;
       if(!mobile){
-        const glide=new Lenis({lerp:.12,smoothWheel:true,syncTouch:false,
-          prevent:el=>el.matches('dialog,select,textarea,[data-native-scroll],.leaflet-container,table')});
+        const glide=new Lenis({lerp:.105,smoothWheel:true,syncTouch:false,
+          // useMotion already gates this instance on the OS preference or
+          // the visitor's explicit Play choice. Keep both animations in sync.
+          respectReducedMotion:false,
+          prevent:el=>el.matches('dialog,select,textarea,.leaflet-container,table') ||
+            (el.hasAttribute('data-native-scroll') && el.scrollHeight>el.clientHeight)});
         lenis.current=glide;
         glide.on('scroll',ScrollTrigger.update);
         tick=t=>glide.raf(t*1000);
-        gsap.ticker.add(tick);
+        // Advance the document before GSAP samples the timeline on this tick.
+        gsap.ticker.add(tick,false,true);
       }
       const camera={t:0};
       const sync=t=>{
-        playhead.current=Math.min(t,active.current.last);
-        setStep(sceneAt(t,active.current));
-        controller.current?.invalidate();
+        const time=Math.min(t,active.current.last);
+        if(time===playhead.current)return;
+        const previous=sceneAt(playhead.current,active.current);
+        playhead.current=time;
+        const next=sceneAt(time,active.current);
+        if(next!==previous)setStep(next);
+        controller.current?.schedule();
       };
       const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
-        trigger:host,start:'top top',end:()=>'+='+host.querySelector('.stage').offsetHeight*duration,scrub:mobile?.5:.65,
+        trigger:host,start:'top top',end:()=>'+='+stage.offsetHeight*duration,scrub:.5,
         id:'earth-journey',
         onRefresh:self=>{
           host.dataset.scrollRange=Math.round(self.end-self.start);

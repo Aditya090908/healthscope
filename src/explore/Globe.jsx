@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { createEarth, project } from './earth.js';
 import { cartographer, loadDetail } from './cartography.js';
 import { advance, clamp, destination, wrap } from './camera.js';
@@ -20,19 +21,27 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
     const root=host.current;
     const abort=new AbortController();
     const map=cartographer(layer.current);
-    let renderer, camera, last=0, frame=0, clock=0, visible=false, dirty=true;
+    let renderer, camera, last=0, scheduled=false, clock=0, visible=false, dirty=true;
+    let settling=false, scrollFlight=false;
     let lastT=-1, previousRoute, cursor, idle=0, pixelCap=1.45, slowFrames=0;
     const offset={lon:0,lat:0,scale:1};
     const reset=()=>Object.assign(offset,{lon:0,lat:0,scale:1});
-    const invalidate=()=>{
-      if(abort.signal.aborted)return;
-      dirty=true;
-      if(visible&&renderer&&!frame)frame=requestAnimationFrame(draw);
+    // Run after the scroll timeline on the same tick. Only keep a listener
+    // while the Earth is visible and needs another frame.
+    const schedule=()=>{
+      if(scheduled || !visible || !renderer || abort.signal.aborted)return;
+      scheduled=true;
+      gsap.ticker.add(tick);
     };
+    const stop=()=>{
+      gsap.ticker.remove(tick);
+      scheduled=false;
+    };
+    const invalidate=()=>{dirty=true;schedule();};
     const visibleObserver=new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting;
       if(visible)invalidate();
-      else {cancelAnimationFrame(frame);frame=0;}
+      else stop();
     });
     visibleObserver.observe(root);
     let w=root.clientWidth,h=root.clientHeight;
@@ -46,21 +55,24 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
       offset.scale=clamp(offset.scale*ratio,.006,98);
       invalidate();
     };
-    const api={invalidate,zoom,reset:()=>{reset();idle=0;invalidate();}};
+    const api={schedule,invalidate,zoom,reset:()=>{reset();idle=0;scrollFlight=false;invalidate();}};
     controller.current=actions.current=api;
     const pinElements=()=>root.querySelectorAll('[data-lon]');
     let tile=null;
-    function draw(now) {
-      frame=0;
-      if(!visible || abort.signal.aborted || !renderer || !w || !h)return;
+    function tick(seconds) {
+      if(!visible || abort.signal.aborted || !renderer || !w || !h)return stop();
+      const now=seconds*1000;
       const {step,route,enabled}=controls.current;
       const t=enabled?playhead.current:step;
       const elapsed=now-last;
       const changed=t!==lastT || route!==previousRoute;
       const idleMotion=renderer.gpu&&enabled&&(t<1.8||!route.scope)&&!cursor;
-      if(!changed && !dirty && idleMotion && elapsed<38){frame=requestAnimationFrame(draw);return;}
+      if(!changed && !dirty && !settling && idleMotion && elapsed<32)return;
+      // Above 120 Hz, let the scroll and text advance at display rate without
+      // queuing several full-resolution globe draws in the same 8 ms window.
+      if(enabled && elapsed<(renderer.gpu?7:30))return;
       if(changed && lastT>=0 && (route!==previousRoute || Math.floor(lastT+.5)!==Math.floor(t+.5)))reset();
-      if(!renderer.gpu && elapsed<48 && enabled){frame=requestAnimationFrame(draw);return;}
+      if(changed)scrollFlight=route===previousRoute;
       const dt=Math.min(80,elapsed);
       if(elapsed>38 && elapsed<160 && changed && ++slowFrames>9){pixelCap=Math.max(.82,pixelCap-.18);slowFrames=0;}
       last=now; lastT=t; previousRoute=route;
@@ -70,8 +82,13 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
       goal.lon=wrap(goal.lon+offset.lon);
       goal.lat=clamp(goal.lat+offset.lat,-88,88);
       goal.r=clamp(goal.r*offset.scale,Math.min(w,h)*.21,Math.min(w,h)*70);
-      const next=advance(camera,goal,dt,!enabled||!!cursor);
+      const next=advance(camera,goal,dt,!enabled||!!cursor,scrollFlight);
       const moving=next!==goal;
+      // A small angular difference from continuous idle rotation is expected.
+      // Keep full cadence for the tail of a pan, scroll or zoom.
+      settling=moving && (Math.abs(goal.r-next.r)+Math.abs(goal.x-next.x)+Math.abs(goal.y-next.y)>.1 ||
+        Math.abs(goal.lat-next.lat)>.01 || Math.abs(wrap(goal.lon-next.lon))>.12);
+      if(!moving)scrollFlight=false;
       const changedCamera= !camera || ['x','y','r','lon','lat','w','h'].some(k=>next[k]!==camera[k]);
       camera=next;
       if(camera.r/Math.min(w,h)>5 && !moving && !cursor){
@@ -92,19 +109,20 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
           const p=project([+pin.dataset.lon,+pin.dataset.lat],camera);
           const show=!!strength && p.visible && p.y>h*.12 && p.y<h*.87 && p.x>18 && p.x<w-18 &&
             (mobile?p.y<h*.51:p.x>w*.404) && !occupied.some(a=>Math.hypot(a.x-p.x,a.y-p.y)<24);
-          pin.hidden=!show;
+          if(pin.hidden===show)pin.hidden=!show;
           if(show){
             occupied.push(p);
             pin.style.opacity=String(strength);
             pin.style.transform='translate3d('+p.x+'px,'+p.y+'px,0) translate(-50%,-50%)';
           }
         }
-        root.dataset.scene=String(step);
-        root.dataset.destination=route.scope?.name||'Earth';
+        if(root.dataset.scene!==String(step))root.dataset.scene=String(step);
+        const name=route.scope?.name||'Earth';
+        if(root.dataset.destination!==name)root.dataset.destination=name;
         root.dataset.camera=[next.lon,next.lat,next.r].map(v=>v.toFixed(3)).join(',');
         dirty=false;
       }
-      if(moving||idleMotion)frame=requestAnimationFrame(draw);
+      if(!moving&&!idleMotion)stop();
     }
     const webgl=gpu.current;
     let lost=false;
@@ -164,7 +182,7 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
     const bindings={pointerdown:down,pointermove:move,pointerup:up,pointercancel:up,lostpointercapture:up};
     for(const [key,fn] of Object.entries(bindings))root.addEventListener(key,fn);
     return ()=>{
-      abort.abort();cancelAnimationFrame(frame);
+      abort.abort();stop();
       webgl.removeEventListener('webglcontextlost',switchToSoftware);
       visibleObserver.disconnect();sizeObserver.disconnect();
       controller.current=null;actions.current={};renderer?.dispose();

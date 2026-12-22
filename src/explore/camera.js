@@ -29,25 +29,31 @@ export function destination(w,h,time,route,idle) {
     x:mobile?w*.57:Math.max(w*.772,w*.456+radius),y:h*(mobile?.77:.574),
     r:radius,lon:57+idle,lat:18,
   };
-  const horizon=mobile?{...initial,lon:90+idle,r:radius*1.18,y:h*.81}:
-    {x:w*.5,y:h*.56+w*.715,r:w*.715,lon:86+idle,lat:-34};
+  const horizonLon=mobile?90:86;
+  const horizon=mobile?{...initial,lon:horizonLon+idle,r:radius*1.18,y:h*.81}:
+    {x:w*.5,y:h*.56+w*.715,r:w*.715,lon:horizonLon+idle,lat:-34};
   const [lon,lat]=route.scope?.coords||[32+idle,17];
   const overview={x:center[0],y:center[1],r:mobile?Math.min(h*.206,w*.405):Math.min(w*.247,h*.38),lon,lat};
   const stops=[initial,horizon,overview,...route.stops.slice(3).map(region)];
   if(time>=route.last)return stops.at(-1);
   const i=Math.floor(time);
-  const t=smooth(clamp((time-i-.08)/.83));
+  // Ease across the whole interval. Flat margins used to freeze the camera
+  // for 17% of every screen of continuous scrolling.
+  const t=smooth(clamp(time-i));
   const a=stops[i],b=stops[i+1];
+  // Choose the arc once relative to the original horizon. Otherwise idle
+  // rotation can flip the camera halfway around Earth near the opposite meridian.
+  const arc=i===1 && route.scope ? wrap(b.lon-horizonLon)-idle : wrap(b.lon-a.lon);
   return {
     x:mix(a.x,b.x,t), y:mix(a.y,b.y,t),
     r:i>=2?Math.exp(mix(Math.log(a.r),Math.log(b.r),t)):mix(a.r,b.r,t),
-    lon:a.lon+wrap(b.lon-a.lon)*t,lat:mix(a.lat,b.lat,t),
+    lon:a.lon+arc*t,lat:mix(a.lat,b.lat,t),
   };
 }
 
-export function advance(prev,target,dt,snap) {
+export function advance(prev,target,dt,snap,scrubbing=false) {
   if(!prev||snap)return target;
-  const t=1-Math.exp(-dt/145);
+  const t=1-Math.exp(-dt/(scrubbing?65:145));
   const zoom=Math.log(target.r/prev.r);
   // Pull back before a long traverse so the camera never sweeps across
   // dozens of countries at city magnification.
