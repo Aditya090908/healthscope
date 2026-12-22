@@ -1,4 +1,3 @@
-import React from 'react';
 import { formatCompactNumber, formatFullNumber, formatStatChange } from '../utils/formatters';
 
 export default function MetricCard({

@@ -24,14 +24,22 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
     let lastT=-1, previousRoute, cursor, idle=0, pixelCap=1.45, slowFrames=0;
     const offset={lon:0,lat:0,scale:1};
     const reset=()=>Object.assign(offset,{lon:0,lat:0,scale:1});
-    const invalidate=()=>{dirty=true; if(visible&&renderer&&!frame)frame=requestAnimationFrame(draw);};
+    const invalidate=()=>{
+      if(abort.signal.aborted)return;
+      dirty=true;
+      if(visible&&renderer&&!frame)frame=requestAnimationFrame(draw);
+    };
     const visibleObserver=new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting;
       if(visible)invalidate();
       else {cancelAnimationFrame(frame);frame=0;}
     });
     visibleObserver.observe(root);
-    const sizeObserver=new ResizeObserver(invalidate);
+    let w=root.clientWidth,h=root.clientHeight;
+    const sizeObserver=new ResizeObserver(()=>{
+      w=root.clientWidth;h=root.clientHeight;
+      invalidate();
+    });
     sizeObserver.observe(root);
     const zoom=amount=>{
       const ratio=amount>0?1.52:1/1.52;
@@ -44,7 +52,7 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
     let tile=null;
     function draw(now) {
       frame=0;
-      if(!visible || abort.signal.aborted || !renderer)return;
+      if(!visible || abort.signal.aborted || !renderer || !w || !h)return;
       const {step,route,enabled}=controls.current;
       const t=enabled?playhead.current:step;
       const elapsed=now-last;
@@ -57,7 +65,6 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
       if(elapsed>38 && elapsed<160 && changed && ++slowFrames>9){pixelCap=Math.max(.82,pixelCap-.18);slowFrames=0;}
       last=now; lastT=t; previousRoute=route;
       if(idleMotion){clock+=dt; idle+=dt/1600;}
-      const w=root.clientWidth,h=root.clientHeight;
       const goal=destination(w,h,t,route,idle);
       goal.w=w;goal.h=h;
       goal.lon=wrap(goal.lon+offset.lon);
@@ -78,7 +85,7 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
         }
         renderer.draw(camera,scale,clock);
         const strength=clamp((t-1.35)*2.1);
-        map.draw(camera,Math.min(1.55,devicePixelRatio),scenePlace(route,step),strength,tile,route);
+        map.draw(camera,Math.min(1.55,devicePixelRatio),scenePlace(route,step),strength,tile,route,moving||idleMotion||!!cursor);
         const mobile=w<=800 && h>w;
         const occupied=[];
         for(const pin of pinElements()){
@@ -99,9 +106,28 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
       }
       if(moving||idleMotion)frame=requestAnimationFrame(draw);
     }
-    createEarth(gpu.current,cpu.current,abort.signal,setReady).then(result=>{
+    const webgl=gpu.current;
+    let lost=false;
+    function switchToSoftware(){
+      lost=true;
+      if(!renderer?.gpu)return;
+      const previous=renderer;
+      previous.canvas.hidden=true;
+      renderer=null;
+      try {
+        renderer=previous.fallback();
+        renderer.canvas.hidden=false;
+        invalidate();
+      } catch {
+        setError(true);
+      }
+    }
+    webgl.addEventListener('webglcontextlost',switchToSoftware);
+    createEarth(webgl,cpu.current,abort.signal,setReady).then(result=>{
       if(abort.signal.aborted){result.dispose();return;}
-      renderer=result;renderer.canvas.hidden=false;setReady(3);invalidate();
+      renderer=result;
+      if(lost && renderer.gpu)switchToSoftware();
+      if(renderer){renderer.canvas.hidden=false;setReady(3);invalidate();}
     }).catch(()=>{if(!abort.signal.aborted)setError(true);});
     const pointers=new Map();
     const distance=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
@@ -139,6 +165,7 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
     for(const [key,fn] of Object.entries(bindings))root.addEventListener(key,fn);
     return ()=>{
       abort.abort();cancelAnimationFrame(frame);
+      webgl.removeEventListener('webglcontextlost',switchToSoftware);
       visibleObserver.disconnect();sizeObserver.disconnect();
       controller.current=null;actions.current={};renderer?.dispose();
       for(const [key,fn] of Object.entries(bindings))root.removeEventListener(key,fn);
@@ -146,7 +173,7 @@ export default function Globe({playhead,step,route,reports,select,enabled,contro
   },[playhead,controller]);
 
   return <div className="planet" ref={host} aria-label="Interactive Earth. Drag to rotate or select a place using search." role="group">
-    <canvas hidden ref={gpu} aria-hidden="true" onWebglContextLost={()=>setError(true)}/>
+    <canvas hidden ref={gpu} aria-hidden="true"/>
     <canvas hidden ref={cpu} aria-hidden="true"/>
     {error && <div className="planet-backup" role="img" aria-label="Earth at night · interactive texture unavailable" />}
     <canvas ref={layer} className="geo-overlay" aria-hidden="true"/>

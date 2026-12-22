@@ -92,7 +92,7 @@ for(const {properties:p,geometry:g} of ordered){
   towns.push([p.name.replace(/\s+/g,' '),name,p.adm1name,...point(g.coordinates),p.nameascii===p.name?'':p.nameascii]);
 }
 write('locations',locations);write('regions',regions);write('towns',towns);write('outlines',outlines);
-console.log(Object.keys(locations).length,'places',towns.length,'cities',Object.keys(outlines).length,'boundaries');
+process.stdout.write(`${Object.keys(locations).length} places ${towns.length} cities ${Object.keys(outlines).length} boundaries\n`);
 
 // Overlap tile margins so a city on a tile edge still has geographic context.
 const tiles=new Map();

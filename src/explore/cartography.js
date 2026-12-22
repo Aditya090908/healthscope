@@ -4,9 +4,65 @@ import tileKeys from './tile-index.json';
 import { cities, countries } from './places.js';
 import { project } from './earth.js';
 
-const shapes=countries.map(place=>({
-  place,shape:{type:'MultiPolygon',coordinates:outlines[place.iso]}
-})).sort((a,b)=>a.place.radius-b.place.radius);
+const radians=Math.PI/180;
+
+// Store each coastline once on the unit sphere. Rotating these vectors avoids
+// running the full geographic clipping pipeline on every island every frame.
+function preparePolygon(coordinates) {
+  const rings=coordinates.map(ring=>{
+    const points=new Float64Array(ring.length*3);
+    ring.forEach(([lon,lat],i)=>{
+      const phi=lat*radians, lambda=lon*radians;
+      points[i*3]=Math.cos(phi)*Math.sin(lambda);
+      points[i*3+1]=Math.sin(phi);
+      points[i*3+2]=Math.cos(phi)*Math.cos(lambda);
+    });
+    return points;
+  });
+  return {rings,polygon:{type:'Polygon',coordinates}};
+}
+
+const shapes=countries.map(place=>{
+  const coordinates=outlines[place.iso];
+  return {place,shape:{type:'MultiPolygon',coordinates},parts:coordinates.map(preparePolygon)};
+}).sort((a,b)=>a.place.radius-b.place.radius);
+
+function traceBorders(ctx,path,c) {
+  const s=Math.sin(c.lat*radians),co=Math.cos(c.lat*radians);
+  const u=Math.sin(c.lon*radians),v=Math.cos(c.lon*radians);
+  return ({rings,polygon})=>{
+    let front=false,back=false;
+    let left=true,right=true,above=true,below=true;
+    const outer=rings[0];
+    for(let i=0;i<outer.length;i+=3){
+      const depth=outer[i]*u+outer[i+2]*v;
+      const z=depth*co+outer[i+1]*s;
+      if(z>0)front=true;else back=true;
+      const x=c.x+c.r*(outer[i]*v-outer[i+2]*u);
+      const y=c.y-c.r*(outer[i+1]*co-depth*s);
+      if(x>=-2)left=false;
+      if(y>=-2)above=false;
+      if(x<=c.w+2)right=false;
+      if(y<=c.h+2)below=false;
+    }
+    if(!front)return;
+    // D3 handles the curved edge of the Earth, including antimeridian cuts.
+    if(back)return path(polygon);
+    if(left||right||above||below)return;
+    for(const ring of rings){
+      let lastX,lastY;
+      // Rings repeat their first point. closePath supplies the last edge.
+      for(let i=0;i<ring.length-3;i+=3){
+        const x=c.x+c.r*(ring[i]*v-ring[i+2]*u);
+        const y=c.y-c.r*(ring[i+1]*co-(ring[i]*u+ring[i+2]*v)*s);
+        if(i && (x-lastX)**2+(y-lastY)**2<1)continue;
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        lastX=x;lastY=y;
+      }
+      ctx.closePath();
+    }
+  };
+}
 const available=new Set(tileKeys);
 export function loadDetail({lon,lat},previous,render){
   const key=Math.floor(((lon+540)%360)/45)+'-'+Math.min(5,Math.max(0,Math.floor((lat+90)/30)));
@@ -33,7 +89,7 @@ export function cartographer(canvas) {
   const ctx=canvas.getContext('2d');
   const projection=geoOrthographic().precision(.6);
   const path=geoPath(projection,ctx);
-  let labels=[];
+  let labels=[],blank=true;
   function hit(x,y,c) {
     const label=labels.find(l=>Math.abs(l.x-x)<l.size && Math.abs(l.y-y)<14);
     if(label) return label.place;
@@ -41,17 +97,20 @@ export function cartographer(canvas) {
     const position=projection.invert([x,y]);
     return shapes.find(({shape})=>geoContains(shape,position))?.place;
   }
-  function draw(c,scale,selected,strength,tile,route) {
+  function draw(c,scale,selected,strength,tile,route,inMotion) {
     const {w,h,lon,lat,r}=c;
     const size=r/Math.min(w,h);
     const mobile=w<801 && h>w;
+    projection.rotate([-lon,-lat]).scale(r).translate([c.x,c.y]);
+    if(strength<.02 && blank)return;
     const px=Math.round(w*scale), py=Math.round(h*scale);
     if(canvas.width!==px||canvas.height!==py){ canvas.width=px; canvas.height=py; }
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,w,h);
-    projection.rotate([-lon,-lat]).scale(r).translate([c.x,c.y]).clipExtent([[0,0],[w,h]]);
+    projection.clipExtent([[0,0],[w,h]]);
     labels=[];
-    if(strength<.02)return;
+    blank=strength<.02;
+    if(blank)return;
     ctx.globalAlpha=strength;
     ctx.lineJoin='round';
     const local=tile?.data;
@@ -72,20 +131,22 @@ export function cartographer(canvas) {
     }
     {
       const active=[];
+      const trace=inMotion && size<=5 ? traceBorders(ctx,path,c) : null;
+      const drawOutline=({shape,parts})=>trace?parts.forEach(trace):path(shape);
       ctx.beginPath();
-      for(const {shape,place} of shapes){
-        if(!place)continue;
-        const point=project(place.coords,c);
-        if(size>2.5 && !contains(point,w,h,-r*Math.max(place.radius*1.7,.24)) && place!==route.country)continue;
-        path(shape);
+      for(const entry of shapes){
+        const {place}=entry;
+        if(size>2.5 && place!==route.country &&
+          !contains(project(place.coords,c),w,h,-r*Math.max(place.radius*1.7,.24)))continue;
+        drawOutline(entry);
         if (selected && (place.name===(selected.country||selected.name) ||
-          (selected.kind==='Continent' && selected.name===place.region))) active.push(shape);
+          (selected.kind==='Continent' && selected.name===place.region))) active.push(entry);
       }
       ctx.lineWidth=.84;
       ctx.strokeStyle='rgba(246,235,208,.56)';
       ctx.stroke();
-      for (const shape of active) {
-        ctx.beginPath();path(shape);
+      for (const entry of active) {
+        ctx.beginPath();drawOutline(entry);
         ctx.fillStyle='#eac77422';ctx.fill();
         ctx.strokeStyle='#f8c985';ctx.lineWidth=selected.kind==='Continent'?1:1.8;
         ctx.stroke();

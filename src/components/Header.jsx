@@ -1,6 +1,5 @@
-import React from 'react';
 import { HealthMark } from './common/Logo.jsx';
-import { Globe, Github, RefreshCw, Bell, Download, Printer, Sun, Moon, Command, ShieldCheck } from 'lucide-react';
+import { Globe, RefreshCw, Bell, Download, Printer, Sun, Moon, Command } from 'lucide-react';
 
 export default function Header({
   selectedCountry,

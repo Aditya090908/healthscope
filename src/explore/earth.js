@@ -133,18 +133,27 @@ function software(canvas, image) {
   const surface = src.getContext('2d');
   surface.drawImage(image, 0, 0, 2048, 1024);
   const pixels = surface.getImageData(0, 0, 2048, 1024).data;
+  let result;
   return {
     draw(camera, scale) {
       const {width, height} = canvas;
-      const result = ctx.createImageData(width, height);
+      if (result?.width !== width || result.height !== height) {
+        result = ctx.createImageData(width, height);
+      } else {
+        result.data.fill(0);
+      }
       const s = Math.sin(camera.lat*rad), c = Math.cos(camera.lat*rad);
+      const origin = 1024 + camera.lon*rad*1024/Math.PI;
       for (let y=0; y<height; y++) {
         const v = (camera.y-y/scale)/camera.r;
-        for (let x=Math.max(0, Math.floor((camera.x-camera.r)*scale)); x<width; x++) {
+        if (Math.abs(v)>1) continue;
+        const extent = Math.sqrt(1-v*v)*camera.r;
+        const end = Math.min(width, Math.floor((camera.x+extent)*scale)+1);
+        for (let x=Math.max(0, Math.ceil((camera.x-extent)*scale)); x<end; x++) {
           const u = (x/scale-camera.x)/camera.r;
           const z = Math.sqrt(1-u*u-v*v);
           if (!(z >= 0)) continue;
-          const col = (1024 + (Math.atan2(u,z*c-v*s)+camera.lon*rad)*1024/Math.PI) & 2047;
+          const col = (origin + Math.atan2(u,z*c-v*s)*1024/Math.PI) & 2047;
           const row = Math.min(1023, Math.floor(512-Math.asin(v*c+z*s)*1024/Math.PI));
           const i = (row*2048+col)*4, j = (y*width+x)*4;
           const edge = Math.exp(-z*8);
@@ -171,17 +180,26 @@ export async function createEarth(canvas, fallback, signal, progress) {
     if (!signal.aborted) progress(++ready);
     return image;
   };
-  const night = await load(small ? 'earth-small' : 'earth-night');
+  let night;
+  try {
+    night = await load(small ? 'earth-small' : 'earth-night');
+  } catch (error) {
+    if (small || signal.aborted) throw error;
+    night = await load('earth-small');
+  }
   signal.throwIfAborted();
   if (gl) {
     try {
       const [clouds,day] = await Promise.all([load('clouds'),load(small?'day-small':'day')]);
       signal.throwIfAborted();
+      if (gl.isContextLost()) throw Error('WebGL context lost during loading');
       const gpu = renderer(gl, [night, clouds, day]);
-      return { ...gpu, canvas, gpu: true };
-    } catch (e) {
+      return { ...gpu, canvas, gpu: true, fallback: () => ({
+        ...software(fallback, night), canvas: fallback, gpu: false,
+      }) };
+    } catch {
+      // Only fall back to the night texture if the journey is still active.
       signal.throwIfAborted();
-      console.warn('Using the lightweight globe', e);
     }
   }
   return { ...software(fallback, night), canvas: fallback, gpu: false };

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
@@ -95,10 +95,10 @@ export function useJourney(root,motion,whoTime,cdcTime) {
     };
   },[root,enabled,mobile]);
   useLayoutEffect(()=>{refresh.current?.();},[whoTime,cdcTime]);
-  const scroll=(y,instant=false)=>{
+  const scroll=useCallback((y,instant=false)=>{
     if(lenis.current)lenis.current.scrollTo(y,{duration:1.28,immediate:instant,force:true});
     else window.scrollTo({top:y,behavior:!enabled||instant?'instant':'smooth'});
-  };
+  },[enabled]);
   // Replace the path atomically. Jump the document to the new chapter and
   // finish the previous scrub, leaving the globe renderer to ease the flight.
   useLayoutEffect(()=>{
@@ -120,7 +120,7 @@ export function useJourney(root,motion,whoTime,cdcTime) {
     setStep(target);
     refresh.current?.();
     controller.current?.reset();
-  },[route,enabled]);
+  },[route,enabled,root,scroll]);
   function select(place,chapter){
     const next=itinerary(place);
     seek.current=chapter??(place.kind==='City'?5:place.kind==='Continent'?3:2);

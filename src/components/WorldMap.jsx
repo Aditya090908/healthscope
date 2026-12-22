@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { geoNaturalEarth1, geoPath, geoGraticule10 } from 'd3-geo';
 import * as topojson from 'topojson-client';
 import worldData from '../data/world-110m.json';
@@ -12,14 +12,11 @@ import {
   Layers,
   Eye,
   SlidersHorizontal,
-  Compass,
   Radio,
 } from 'lucide-react';
-import { formatCompactNumber, formatFullNumber } from '../utils/formatters';
+import { formatFullNumber } from '../utils/formatters';
 import {
   calculateActiveCases,
-  calculateRecoveryPercentage,
-  calculateMortalityPercentage,
   calculateCasesPerMillion,
 } from '../utils/dataEngine';
 
@@ -255,17 +252,20 @@ export default function WorldMap({
   const handleTouchEnd = () => setIsDragging(false);
 
   // Fullscreen Handler
-  const toggleFullscreen = () => {
-    if (!containerRef.current) return;
-    if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen().catch((err) => console.error(err));
-    } else {
-      document.exitFullscreen().catch((err) => console.error(err));
+  const toggleFullscreen = async () => {
+    const mapElement = containerRef.current;
+    if (!mapElement) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen?.();
+      else await mapElement.requestFullscreen?.();
+    } catch {
+      // Keep the controls in sync if the browser denies fullscreen.
+      setIsFullscreen(document.fullscreenElement === mapElement);
     }
   };
 
   useEffect(() => {
-    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const onFsChange = () => setIsFullscreen(document.fullscreenElement === containerRef.current);
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);

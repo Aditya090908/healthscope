@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Search, Globe, Activity, ShieldCheck, Skull, HeartPulse, Download, Printer, Moon, Sun, Bell, Command, X } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Search, Globe, Activity, ShieldCheck, Skull, HeartPulse, Download, Printer, Moon, Sun, Bell, X } from 'lucide-react';
 import { formatCompactNumber } from '../utils/formatters';
 
 export default function CommandPalette({
@@ -18,38 +18,12 @@ export default function CommandPalette({
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  // Keyboard navigation & Esc to close
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (!isOpen) return;
-
-      if (e.key === 'Escape') {
-        onClose();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % allResults.length);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + allResults.length) % allResults.length);
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        if (allResults[selectedIndex]) {
-          allResults[selectedIndex].action();
-          onClose();
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, selectedIndex]);
-
   // Reset selected index when query changes
   useEffect(() => {
     setSelectedIndex(0);
   }, [query]);
 
-  const defaultCommands = [
+  const defaultCommands = useMemo(() => [
     {
       id: 'cmd-cases',
       category: 'METRICS',
@@ -114,7 +88,7 @@ export default function CommandPalette({
       icon: isDark ? Sun : Moon,
       action: onToggleTheme,
     },
-  ];
+  ], [onSelectMetric, onExportCSV, onPrintReport, onOpenAlerts, isDark, onToggleTheme]);
 
   const countryResults = useMemo(() => {
     if (!query.trim()) return [];
@@ -138,7 +112,7 @@ export default function CommandPalette({
           if (onOpenDetail) onOpenDetail(c);
         },
       }));
-  }, [query, countries]);
+  }, [query, countries, onSelectCountry, onOpenDetail]);
 
   const allResults = useMemo(() => {
     if (!query.trim()) return defaultCommands;
@@ -147,7 +121,37 @@ export default function CommandPalette({
       (c) => c.title.toLowerCase().includes(q) || c.subtitle.toLowerCase().includes(q)
     );
     return [...countryResults, ...filteredCommands];
-  }, [query, countryResults]);
+  }, [query, countryResults, defaultCommands]);
+
+  // Keyboard navigation & Esc to close
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (!allResults.length) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev + 1) % allResults.length);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev - 1 + allResults.length) % allResults.length);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (allResults[selectedIndex]) {
+          allResults[selectedIndex].action();
+          onClose();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, selectedIndex, allResults, onClose]);
 
   if (!isOpen) return null;
 

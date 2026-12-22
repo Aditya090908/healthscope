@@ -28,6 +28,7 @@ import { fetchLatestCDCSurveillance } from '../../services/cdcApi';
 const numberFormat = new Intl.NumberFormat('en-US');
 
 const PAGE_SIZE = 100;
+const EMPTY_RECORDS = Object.freeze([]);
 
 function formatNumber(value) {
   return value == null ? '—' : numberFormat.format(value);
@@ -55,13 +56,6 @@ function metricLabel(metric) {
   }
 
   return metric?.flag_meaning || 'Not available';
-}
-
-function sumMetric(records, key) {
-  return records.reduce((sum, record) => {
-    const value = metricValue(record[key]);
-    return sum + (value ?? 0);
-  }, 0);
 }
 
 function StatCard({ label, value, detail, icon: Icon }) {
@@ -147,7 +141,7 @@ export default function CDCSurveillance() {
     loadData();
   }, []);
 
-  const records = data?.records || [];
+  const records = data?.records || EMPTY_RECORDS;
 
   const areas = useMemo(() => {
     return [
@@ -274,13 +268,6 @@ export default function CDCSurveillance() {
       )
       .slice(0, 12);
   }, [selectedDiseaseRecords]);
-
-  // Aggregate numeric values across reporting areas.
-  const totalYtd = sumMetric(records, 'cumulative_ytd');
-  const totalPreviousYtd = sumMetric(
-    records,
-    'previous_year_cumulative_ytd'
-  );
 
   // Search and reporting-area filters.
   const filteredRecords = useMemo(() => {

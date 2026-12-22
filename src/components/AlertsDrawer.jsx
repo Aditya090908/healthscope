@@ -1,4 +1,3 @@
-import React from 'react';
 import { X, Bell, AlertTriangle, Info, CheckCircle2, ShieldAlert } from 'lucide-react';
 
 export default function AlertsDrawer({ isOpen, onClose, alerts = [] }) {

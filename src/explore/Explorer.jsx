@@ -68,7 +68,7 @@ export default function Explorer({motion}) {
               reports={who.data||[]} select={select} enabled={motion.enabled}/>
           </Suspense>
           <div className="veil haze-a"/><div className="veil haze-b"/>
-          <div className="opening" aria-hidden={panel||step!==0} inert={panel||step!==0?'':undefined}>
+          <div className="opening" inert={step!==0?'':undefined}>
             <div className="eyebrow">Global Health Analytics Platform</div>
             <h1 aria-label="The world is connected."><Title split lines={['The world is','connected.']}/></h1>
             <p className="standfirst">Explore public health reports across borders, from a global view down to the places they name.</p>

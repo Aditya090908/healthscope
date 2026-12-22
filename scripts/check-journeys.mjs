@@ -50,7 +50,7 @@ try {
     assert.deepEqual([at.lon,at.lat],city.coords);
     assert.ok(at.r>pose(route,4).r);
   }
-  console.log('Verified journeys for',countries.length,'countries and territories and',cities.length,'city entries.');
+  process.stdout.write(`Verified journeys for ${countries.length} countries and territories and ${cities.length} city entries.\n`);
 } finally {
   await server.close();
 }

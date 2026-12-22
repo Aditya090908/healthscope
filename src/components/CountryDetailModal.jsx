@@ -1,5 +1,4 @@
-import React from 'react';
-import { X, ShieldAlert, HeartPulse, Activity, Skull, Users, Stethoscope, Award, BarChart3 } from 'lucide-react';
+import { X, HeartPulse, Activity, Skull, Stethoscope, Award, BarChart3 } from 'lucide-react';
 import { formatCompactNumber, formatFullNumber } from '../utils/formatters';
 import {
   calculateActiveCases,

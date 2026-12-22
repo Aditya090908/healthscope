@@ -87,9 +87,10 @@ for (const dep of Object.keys(pkg.dependencies ?? {})) {
   if (!usedBare.has(dep)) problems.push(`package.json: dependency '${dep}' is never imported (remove it or use it)`);
 }
 
-console.log(`Checked ${files.length} source files.`);
+process.stdout.write(`Checked ${files.length} source files.\n`);
 if (problems.length) {
-  console.error(`\n${problems.length} problem(s):\n- ${problems.join('\n- ')}`);
-  process.exit(1);
+  process.stderr.write(`\n${problems.length} problem(s):\n- ${problems.join('\n- ')}\n`);
+  process.exitCode = 1;
+} else {
+  process.stdout.write('No import, export or dependency problems found.\n');
 }
-console.log('No import, export or dependency problems found.');

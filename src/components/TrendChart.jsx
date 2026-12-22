@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { formatCompactNumber, formatFullNumber } from '../utils/formatters';
-import { LineChart, Calendar, Layers, Activity, ShieldCheck, Skull } from 'lucide-react';
+import { LineChart, Layers, Activity, ShieldCheck, Skull } from 'lucide-react';
 import historicalStats from '../data/historical-stats.json';
 
 export default function TrendChart({

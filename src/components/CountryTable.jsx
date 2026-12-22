@@ -1,10 +1,8 @@
-import React, { useState, useMemo } from 'react';
-import { Search, ArrowUpDown, ChevronRight, Terminal, Filter, Download, ExternalLink, HelpCircle } from 'lucide-react';
-import { formatCompactNumber, formatFullNumber } from '../utils/formatters';
+import { useState, useMemo } from 'react';
+import { Search, ArrowUpDown, ChevronRight, Terminal, Filter, Download, HelpCircle } from 'lucide-react';
+import { formatCompactNumber } from '../utils/formatters';
 import {
   calculateRecoveryPercentage,
-  calculateMortalityPercentage,
-  calculateActiveCases,
   sortCountries,
   filterCountries,
   exportToCSV,

@@ -1,5 +1,4 @@
-import React from 'react';
-import { ShieldAlert, Crosshair, HeartPulse, Activity } from 'lucide-react';
+import { ShieldAlert, Crosshair, HeartPulse } from 'lucide-react';
 import {
   calculateRecoveryPercentage,
   calculateMortalityPercentage,
