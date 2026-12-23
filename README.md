@@ -1,9 +1,9 @@
 # HealthScope
 ### Global Health Analytics Platform
 
-[Open HealthScope](https://aditya090908.github.io/healthscope/) · [API documentation](https://pulse-19.onrender.com/docs) · [Deployment history](https://github.com/Aditya090908/healthscope/actions)
+[Open HealthScope](https://aditya090908.github.io/healthscope/) · [Explore Earth with animations](https://aditya090908.github.io/healthscope/?motion=on) · [API documentation](https://pulse-19.onrender.com/docs) · [Deployment history](https://github.com/Aditya090908/healthscope/actions)
 
-![HealthScope and Earth viewed from orbit](public/healthscope-social.png)
+[![HealthScope and Earth viewed from orbit](public/healthscope-social.png)](https://aditya090908.github.io/healthscope/)
 
 HealthScope lets readers explore where public health reports apply, follow links to the original publications and compare provisional surveillance data. An interactive globe connects places to a limited sample of WHO reports. A separate dashboard uses **Demo data** to illustrate epidemiological analysis.
 
