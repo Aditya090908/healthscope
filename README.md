@@ -1,7 +1,7 @@
 # HealthScope
 ### Global Health Analytics Platform
 
-[Open HealthScope](https://aditya090908.github.io/healthscope/) · [Explore Earth with animations](https://aditya090908.github.io/healthscope/?motion=on) · [API documentation](https://pulse-19.onrender.com/docs) · [Deployment history](https://github.com/Aditya090908/healthscope/actions)
+[Open HealthScope](https://aditya090908.github.io/healthscope/) · [API documentation](https://pulse-19.onrender.com/docs) · [Deployment history](https://github.com/Aditya090908/healthscope/actions)
 
 [![HealthScope and Earth viewed from orbit](public/healthscope-social.png)](https://aditya090908.github.io/healthscope/)
 
@@ -17,7 +17,9 @@ HealthScope lets readers explore where public health reports apply, follow links
 
 Choose **Explore Earth**. Drag the planet to rotate it, use the zoom controls or pinch on a touchscreen. Select a country outline, choose a report marker or search for a continent, country or city.
 
-The selected destination determines the scroll path. Scroll through the continent, country and suggested city, or choose a different city from the country panel. Scrolling backward retraces the route. **Global view** clears the selection. The chapter buttons also work with reduced motion. Use **Play animations** to opt into the cinematic sequence on a device that requests reduced motion.
+The selected destination determines the scroll path. Scroll through the continent, country and suggested city, or choose a different city from the country panel. Scrolling backward retraces the route. **Global view** clears the selection.
+
+Animations start automatically on the main link. Choose **Pause animations** to move between chapters with the navigation buttons, or open [HealthScope with motion off](https://aditya090908.github.io/healthscope/?motion=off). **Play animations** returns to the standard link.
 
 The globe uses a WebGL 2 sphere with daylight, cloud and night textures. Its geographic projection also positions the borders, markers and labels. The Canvas fallback works without WebGL 2. A single GSAP ScrollTrigger controls the camera, and Lenis smooths desktop scrolling. The site loads regional river, urban and administrative detail as needed.
 

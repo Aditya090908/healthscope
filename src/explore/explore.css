@@ -4,10 +4,10 @@ html:has(.finder[open]) { overflow:hidden }
 .orbit {
   --accent-ink:#eebe89; --stroke:#eee9d845; --ink-light:#faf5e8; --soft:#bec9c6; --paper:#f6f3e9; --ink:#20312f;
   --glass:#162320aa; --display:Newsreader,Georgia,serif;
-  --pad:clamp(24px,5.4vw,120px); --rail:clamp(68px,9.6svh,100px);
+  --pad:clamp(24px,5.4vw,260px); --rail:clamp(68px,9.6svh,max(100px,5.4vw));
   position:relative; isolation:isolate; color-scheme:dark;
   background:#0b1419; color:var(--ink-light);
-  font:430 clamp(15px,1.08vw,19px)/1.55 Inter,Arial,sans-serif;
+  font:430 clamp(17px,min(1.18vw,2.15svh),54px)/1.55 Inter,Arial,sans-serif;
 }
 .orbit :is(button,a) { touch-action:manipulation; transition:background-color .25s,color .25s,border-color .25s,transform .24s }
 .orbit button:disabled { opacity:.36; cursor:default }
@@ -27,16 +27,16 @@ html:has(.finder[open]) { overflow:hidden }
   opacity:0; transition:opacity .32s
 }
 .is-scrolled .site-nav::before,.site-nav:has(nav.open)::before { opacity:1 }
-.orbit .brand { gap:.4em; font:640 clamp(19px,1.55vw,30px)/1 Inter,sans-serif; letter-spacing:-.05em }
+.orbit .brand { gap:.4em; font:640 clamp(21px,1.6vw,74px)/1 Inter,sans-serif; letter-spacing:-.05em }
 .orbit .brand svg { width:1.32em; height:1.32em }
-.site-nav nav { display:flex; gap:clamp(16px,2.2vw,44px) }
-.site-nav nav button,.nav-end { font-size:.93em; color:#f5f0e4 }
+.site-nav nav { display:flex; gap:clamp(16px,2.1vw,96px) }
+.site-nav nav button,.nav-end { font-size:.96em; color:#f5f0e4 }
 .site-nav nav button { position:relative; padding:12px 0 }
 .site-nav nav button::after { content:''; position:absolute; inset:auto 12% 2px; height:2px; background:var(--accent-ink); transform:scaleX(0);transition:transform .3s }
 .site-nav nav [aria-current]::after,.site-nav nav button:hover::after { transform:scaleX(1) }
 .orbit .nav-end { gap:1.6em }
 .orbit :is(.dashboard,.glass,.motion) { padding:.8em 1.3em; color:inherit; background:transparent; border-color:#eee9d877 }
-.orbit :is(.glass,.text-link) { font:570 clamp(11px,.86vw,16px)/1.25 Inter,sans-serif; text-transform:uppercase; letter-spacing:.105em }
+.orbit :is(.glass,.text-link) { font:570 clamp(14px,min(.96vw,1.85svh),44px)/1.25 Inter,sans-serif; text-transform:uppercase; letter-spacing:.105em }
 .orbit .glass { padding:1.22em 1.65em; gap:2em }
 .orbit :is(.glass,.text-link,.panel-actions button,.dashboard,.between a,.news>a) svg { transition:transform .37s }
 .orbit :is(.glass,.text-link,.panel-actions button,.dashboard,.between a,.news>a):hover svg { transform:translateX(4px) }
@@ -80,7 +80,7 @@ html:has(.finder[open]) { overflow:hidden }
 .pin:is(:hover,:focus-visible) span { opacity:1 }
 .opening,.second-title,.info-panel,.camera-controls,.journey-foot { position:absolute; z-index:3 }
 .orbit .opening,.orbit .second-title { pointer-events:none; top:51%; translate:0 -50%; left:var(--pad) }
-.orbit .eyebrow { font-size:clamp(11px,.82vw,16px); letter-spacing:.2em; font-weight:550; text-transform:uppercase; color:var(--accent-ink) }
+.orbit .eyebrow { font-size:clamp(13px,min(.86vw,1.65svh),40px); letter-spacing:.16em; font-weight:550; text-transform:uppercase; color:var(--accent-ink) }
 .orbit :is(h1,.second-title) { font:380 min(8.6vw,14vh)/.95 var(--display); font-optical-sizing:auto; letter-spacing:-.048em; margin:.27em 0 .18em }
 .cinematic .second-title .title-row { opacity:0 }
 .stage.step-0::after { background:linear-gradient(0deg,#0b1419f5,transparent 26%),linear-gradient(90deg,#09111540 33%,#101a2044 48%,transparent 64%) }
@@ -89,26 +89,26 @@ html:has(.finder[open]) { overflow:hidden }
 .title-row { display:block }
 .glyph { display:inline-block }
 .orbit .mask:last-child { font-style:italic; color:var(--accent-ink) }
-.orbit .actions { gap:2.3em; pointer-events:auto; width:fit-content }
+.orbit .opening .actions { gap:2em; pointer-events:auto; width:fit-content }
 .orbit .second-title { top:33%; margin:0; left:0; width:100%; text-align:center }
 .simple .stage:not(.step-1) .second-title,.simple .stage:not(.step-0) .opening,.has-panel :is(.opening,.second-title) { visibility:hidden }
 .orbit .camera-controls { top:50%; right:2.25vw; transform:translateY(-50%); padding:3px; background:#10202890; border-radius:2px }
 .camera-controls button { width:38px; height:41px; display:grid; place-items:center; border-radius:40px }
 .camera-controls svg,.orbit .panel-actions svg,.intelligence a svg { width:18px; height:18px; flex-shrink:0 }
-.orbit .journey-foot { left:var(--pad); right:var(--pad); bottom:3.6vh; display:flex; align-items:center; gap:1.65em; font-size:.89em }
+.orbit .journey-foot { left:var(--pad); right:var(--pad); bottom:3.6vh; display:flex; align-items:center; gap:1.65em; font-size:.93em }
 .orbit .motion { min-width:40px; min-height:40px; justify-content:center; padding:.65em }
 .advance svg { color:var(--accent-ink) }
 .journey-foot nav { margin-left:auto; display:flex; gap:1.7em }
 .journey-foot nav button { display:flex; gap:.6em; align-items:center; color:#e8e7de; padding:12px 0 }
 .journey-foot nav button span { opacity:.72; font-size:.8em; font-variant-numeric:tabular-nums }
 .orbit :is(button,a):hover,.orbit [aria-current],.orbit .byline button { color:var(--accent-ink) }
-.orbit .info-panel { left:var(--pad); top:50%; translate:0 -50%; padding:clamp(22px,2.3vw,46px); width:min(37vw,570px); max-height:73vh; overflow:auto; background:#0c1b21cf; backdrop-filter:blur(10px); border-left:2px solid var(--accent-ink); border-radius:0 }
+.orbit .info-panel { left:var(--pad); top:50%; translate:0 -50%; padding:clamp(22px,2.3vw,104px); width:min(37vw,1680px); max-height:73vh; overflow:auto; background:#0c1b21cf; backdrop-filter:blur(10px); border-left:2px solid var(--accent-ink); border-radius:0 }
 .cinematic .info-panel { animation:arrive .64s cubic-bezier(.18,.85,.32,1) both }
 @keyframes arrive { from { opacity:0; transform:translateY(24px) } to { opacity:1; transform:none } }
 .signal { background:currentColor; width:7px; height:7px; border-radius:50%;  }
-.orbit :is(.info-panel,.section-head,.about) h2 { font:410 clamp(40px,5.1vw,96px)/1.04 var(--display); letter-spacing:-.045em; margin-top:.24em }
-.orbit .info-panel h2 { font-size:clamp(38px,4.45vw,78px); overflow-wrap:anywhere }
-.subline,.byline,.orbit small,.between { font-size:.87em; color:var(--soft) }
+.orbit :is(.info-panel,.section-head,.about) h2 { font:410 clamp(40px,5.1vw,224px)/1.04 var(--display); letter-spacing:-.045em; margin-top:.24em }
+.orbit .info-panel h2 { font-size:clamp(38px,4.25vw,190px); overflow-wrap:anywhere }
+.subline,.byline,.orbit small,.between { font-size:.91em; color:var(--soft) }
 .orbit .subline { margin-top:.65em }
 .orbit .info-panel p { color:#e8ebe4; margin-top:1.35em }
 .brief-metric { display:flex; align-items:center; gap:1em; border-top:1px solid var(--stroke); padding-top:1em }
@@ -119,13 +119,13 @@ html:has(.finder[open]) { overflow:hidden }
 .orbit .byline { margin:1em 0 }
 .orbit .panel-actions { flex-wrap:wrap; margin-top:1.5em; gap:1.5em; font-size:.91em }
 .panel-actions button:first-child { color:var(--accent-ink) }
-.orbit .finder { color:inherit; margin:auto; width:min(92vw,620px); max-height:82svh; background:#172b2b; padding:0 }
+.orbit .finder { color:inherit; margin:auto; width:min(92vw,36em); max-height:82svh; background:#172b2b; padding:0 }
 .finder-body { padding:1.5em }
 .finder::backdrop { background:#010611b8; backdrop-filter:blur(6px) }
 .orbit :is(.searchbar,select) { padding:.85em 1.1em; border-radius:2px; width:100%; max-width:100%; min-height:48px; color:inherit }
 .orbit select { text-overflow:ellipsis; cursor:pointer }
 .orbit option { background:var(--paper);color:var(--ink) }
-.searchbar input { min-width:0; flex:1; background:none; color:inherit; font-size:16px }
+.searchbar input { min-width:0; flex:1; background:none; color:inherit; font-size:max(16px,1em) }
 .searchbar svg,.place-list svg { flex-shrink:0; width:18px; color:var(--accent-ink) }
 .place-list { margin-top:.75em }
 .place-list button { display:flex; align-items:center; text-align:left; width:100%; gap:1em; padding:1.1em .6em; border-bottom:1px solid var(--stroke) }
@@ -134,36 +134,36 @@ html:has(.finder[open]) { overflow:hidden }
 
 /* Report reading and exploration */
 .intelligence { --accent-ink:#9d432b; --stroke:#24403c4a; --soft:#536560; position:relative; color-scheme:light; color:var(--ink); background:var(--paper); padding:0 var(--pad) }
-.block-section,.orbit .end { max-width:1600px; margin:auto; padding:clamp(70px,8vw,155px) 0; border-bottom:1px solid var(--stroke) }
+.block-section,.orbit .end { max-width:clamp(1600px,84vw,3900px); margin:auto; border-bottom:1px solid var(--stroke) }
 .section-head,.between,.about { display:flex; justify-content:space-between; align-items:end; gap:1.4em; flex-wrap:wrap }
-.section-head { margin-bottom:clamp(32px,3.7vw,68px) }
+.section-head { margin-bottom:clamp(32px,3.7vw,158px) }
 .intelligence .section-head a,.news>a,.chart>a,.between a { color:var(--accent-ink) }
 .story-grid,.chart-grid,.region-layout { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.5vw }
 .chart-grid,.region-layout { grid-template-columns:repeat(2,minmax(0,1fr)) }
 .region-layout { gap:8vw }
 .intelligence .surface { display:flex; flex-direction:column; align-items:start; height:100%; min-width:0; padding:clamp(24px,2.45vw,50px); border-top:1px solid var(--stroke); transition:transform .28s,border-color .3s }
 .intelligence [data-tilt]:hover { border-color:var(--accent-ink) }
-.stat strong { font:380 clamp(68px,7.2vw,165px)/1 var(--display); letter-spacing:-.06em; padding:.4em 0 .14em; margin-top:auto; color:#255546; font-variant-numeric:tabular-nums }
+.stat strong { font:380 clamp(68px,7.2vw,330px)/1 var(--display); letter-spacing:-.06em; padding:.4em 0 .14em; margin-top:auto; color:#255546; font-variant-numeric:tabular-nums }
 .stat h3 { font-size:1.14em }
 .intelligence .between { margin-top:2em; align-items:center }
 .between .byline { margin:0; font-size:1em }
-.pager button { width:42px; height:42px; display:grid; place-content:center; border-radius:50% }
+.pager button { width:max(42px,2.25em); height:max(42px,2.25em); display:grid; place-content:center; border-radius:50% }
 .pager span { min-width:5em; text-align:center; font-variant-numeric:tabular-nums }
 .filter-note { margin:-1em 0 1.7em; color:var(--soft) }
 .filter-note button { margin-left:.5em; color:var(--accent-ink) }
 .chart>a { margin-top:1em }
-.orbit :is(.news,.chart) h3 { font:460 clamp(26px,2.3vw,42px)/1.13 var(--display); letter-spacing:-.04em; margin:.7em 0 1em; overflow-wrap:anywhere }
+.orbit :is(.news,.chart) h3 { font:460 clamp(28px,2.3vw,102px)/1.13 var(--display); letter-spacing:-.04em; margin:.7em 0 1em; overflow-wrap:anywhere }
 .news details { margin:0 0 1em; font-size:.95em; color:var(--soft) }
-.news details div { max-height:200px; overflow:auto; margin-top:1em; line-height:1.7 }
+.news details div { max-height:12em; overflow:auto; margin-top:1em; line-height:1.7 }
 .news summary { cursor:pointer }
 .orbit .places { margin:auto 0 1.6em; flex-wrap:wrap }
 .places button { display:flex; align-items:center; gap:.5em; border-radius:2px; padding:.5em 1em; border:1px solid var(--stroke); font-size:.87em }
 .chart p,.region-layout p { margin:1em 0; color:inherit }
 .histogram { width:100%; display:flex; align-items:end; gap:12px; overflow-x:auto; margin:1.5em 0; padding:6px }
-.histogram button { flex:1; min-width:64px; height:168px; display:flex; flex-direction:column; justify-content:end; align-items:center; gap:12px }
+.histogram button { flex:1; min-width:4.2em; height:10em; display:flex; flex-direction:column; justify-content:end; align-items:center; gap:12px }
 .histogram i { display:block; width:65%; max-width:80px; background:#8cb4a2; min-height:4px }
 .histogram [aria-pressed=true] i,.histogram button:hover i,.measure i { background:#e7946f }
-.histogram small { font-size:11px; white-space:nowrap }
+.orbit .histogram small { font-size:.78em; white-space:nowrap }
 .measure { display:flex; gap:1em; align-items:center; margin:.85em 0; width:100%; font-variant-numeric:tabular-nums }
 .measure div { flex:1; height:12px; background:#ccefff11; border-radius:10px }
 .measure i { display:block; transform-origin:left; height:100%; border-radius:10px }
@@ -176,10 +176,23 @@ html:has(.finder[open]) { overflow:hidden }
 .source-line span,.about p { color:var(--soft); line-height:1.7 }
 .about { margin:7em 0 3em; align-items:start }
 .about p { font-size:1.18em; max-width:35em; width:46% }
-.orbit .about h2 { font-size:clamp(34px,4.25vw,80px); margin:0 }
+.orbit .about h2 { font-size:clamp(34px,4.25vw,190px); margin:0 }
 .orbit .end { padding:3vw 0 }
-.wordmark { text-align:center; font:410 min(15vw,269px)/1.2 var(--display); letter-spacing:-.075em; margin-top:.2em }
+.wordmark { text-align:center; font:410 min(15vw,680px)/1.2 var(--display); letter-spacing:-.075em; margin-top:.2em }
 
+/* Scale controls with their labels on large displays. */
+@media(min-width:1800px) {
+  .orbit :is(.nav-end,.glass,.text-link,.advance,.motion,.panel-actions,.byline,.place-list,.pager,.intelligence a,.places,.searchbar) svg { width:1em; height:1em; flex-shrink:0 }
+  .orbit .camera-controls button { width:2em; height:2.15em }
+  .orbit .camera-controls svg { width:.96em; height:.96em }
+  .orbit .pin span { font-size:.82em; max-width:14em }
+}
+@media(min-width:1051px) and (max-width:1200px) {
+  .site-nav nav { gap:1.25vw }
+  .orbit .nav-end { gap:1em }
+  .orbit .dashboard { padding-inline:.85em }
+  .journey-foot nav { gap:1em }
+}
 @media(max-width:1050px) {
   .site-nav nav,.find span { display:none }
   .site-nav nav.open { position:absolute; top:100%; right:var(--pad); display:grid; width:min(310px,90vw); background:#112126f5; border:1px solid var(--stroke); border-radius:3px; padding:16px 30px; gap:6px;  backdrop-filter:blur(15px) }
@@ -187,7 +200,7 @@ html:has(.finder[open]) { overflow:hidden }
   .orbit .nav-end { gap:1em }
   .orbit .info-panel { width:43vw }
   .journey-foot nav { gap:1.15em }
-  .orbit .actions { gap:1.25em }
+  .orbit .opening .actions { gap:1.25em }
   .orbit .opening { font-size:13px }
   .orbit .camera-controls { right:1.4vw }
   .story-grid { gap:14px }
@@ -196,24 +209,24 @@ html:has(.finder[open]) { overflow:hidden }
 @media(max-width:800px) {
   .orbit { --pad:5vw; --rail:65px }
   .orbit .brand { font-size:18px }
-  .orbit .dashboard { font-size:12px; padding:.62em .85em; gap:.3em }
+  .orbit .dashboard { font-size:13px; padding:.62em .85em; gap:.3em }
   .orbit .nav-end { gap:.85em }
-  .orbit .eyebrow { font-size:10px; letter-spacing:.16em }
+  .orbit .eyebrow { font-size:12px; letter-spacing:.12em }
   .story-grid,.chart-grid,.region-layout { grid-template-columns:minmax(0,1fr); gap:18px }
   .orbit .stat { display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:10px }
   .stat strong { grid-area:1/2/3; font-size:50px; padding:0 }
-  .stat h3 { font-size:15px }
+  .stat h3 { font-size:17px }
   .source-line { grid-template-columns:1fr auto; gap:10px }
   .source-line span { grid-area:2/1/3/3 }
   .about p { width:100% }
   .orbit .about { margin:4em 0 2em }
-  .orbit .between { gap:1em; font-size:12px }
+  .orbit .between { gap:1em; font-size:15px }
   .orbit .journey-foot { gap:1em; font-size:11px; bottom:2vh }
   .journey-foot nav button { display:block }
   .journey-foot nav button span { display:block }
   .orbit .glass { padding:.95em 1.2em; gap:.6em }
   .orbit .finder-body { padding:1em }
-  .place-list button { gap:.6em; font-size:13px }
+  .place-list button { gap:.6em; font-size:15px }
   .orbit .camera-controls { padding:2px; right:2vw }
   .camera-controls button { height:36px; width:36px }
   .camera-controls svg { width:16px }
@@ -225,7 +238,7 @@ html:has(.finder[open]) { overflow:hidden }
   .orbit .second-title { top:18svh }
   .orbit :is(h1,.second-title) { font-size:min(15.8vw,7.9svh) }
   .orbit .opening { font-size:clamp(12px,3.3vw,16px) }
-  .orbit .opening .actions { gap:1.2em }
+  .orbit .opening .actions { gap:1.2em; flex-wrap:wrap }
   .orbit .camera-controls { top:62%; background:#102028ad }
   .orbit .has-panel .camera-controls { top:30% }
   .planet-backup { width:min(115vw,56svh); top:76%; left:57% }
@@ -255,12 +268,12 @@ html:has(.finder[open]) { overflow:hidden }
 .orbit.simple *, .orbit.simple *::before,.orbit.simple *::after { animation:none !important; transition:none !important }
 /* Atlas navigation and typographic details */
 .opening .eyebrow::before { content:''; width:3.4em; height:1px; background:currentColor; margin-right:.5em }
-.orbit .standfirst { max-width:26em; font-size:clamp(16px,1.24vw,22px); line-height:1.55; color:#d0d6d1; margin:.8em 0 2.1em; font-weight:390 }
+.orbit .standfirst { max-width:26em; font-size:clamp(19px,min(1.4vw,2.6svh),64px); line-height:1.5; color:#e0e5df; margin:.8em 0 1.65em; font-weight:420 }
 .orbit .motion { border-radius:50% }
 .simple .journey-foot .motion { border-radius:2px }
 .orbit .journey-foot { padding-top:1em; border-top:1px solid #eee9d83b }
 .journey-foot nav button b { display:block; font-weight:500; max-width:11vw; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
-.orbit .pin-key { display:block; font-size:.78em; color:#bdc6bf; margin-top:1.7em }
+.orbit .pin-key { display:block; font-size:.86em; color:#cdd6cf; margin-top:1.7em }
 .planet .city-pin::before { animation:none; inset:9px; border:2px solid; background:#162c2a }
 .planet .city-pin::after { display:none }
 .orbit .panel-actions { gap:.72em 1.25em }
@@ -275,7 +288,7 @@ html:has(.finder[open]) { overflow:hidden }
 
 /* The first spread pairs a numbered contents line with large, unboxed figures. */
 .intelligence { counter-reset:spreads }
-.orbit .block-section { counter-increment:spreads; padding:clamp(64px,7vw,128px) 0 }
+.orbit .block-section { counter-increment:spreads; padding:clamp(64px,6vw,250px) 0 }
 .section-head .eyebrow::before { content:counter(spreads,decimal-leading-zero); padding-right:1em; border-right:1px solid; margin-right:.4em }
 .intelligence .section-head .glass { border-color:var(--stroke); color:var(--ink) }
 .intelligence .coverage { display:flex; align-items:start; justify-content:space-between; gap:1em; margin:-.3em 0 2.4em }
@@ -288,8 +301,8 @@ html:has(.finder[open]) { overflow:hidden }
 #reports .story-grid>div:first-child { grid-row:span 2 }
 #reports .story-grid>div:only-child { grid-column:1/-1; max-width:60em }
 .orbit #reports .news { padding:1.8em 0 0 }
-#reports .story-grid>div:first-child .news { padding:clamp(24px,3vw,62px); background:#e2e7da; border-color:#688273 }
-#reports .story-grid>div:first-child .news h3 { font-size:clamp(34px,3.65vw,74px); font-weight:410; line-height:1.07 }
+#reports .story-grid>div:first-child .news { padding:clamp(24px,3vw,136px); background:#e2e7da; border-color:#688273 }
+#reports .story-grid>div:first-child .news h3 { font-size:clamp(34px,3.5vw,158px); font-weight:410; line-height:1.07 }
 .news .places { margin-bottom:1em }
 .news summary { text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--stroke) }
 .orbit .intelligence #trends { --accent-ink:#ffd09e; --soft:#c3d5cd; --stroke:#fbf0d94a; color:#f8f3e8; background:#163932; box-shadow:0 0 0 100vmax #163932; clip-path:inset(0 -100vmax); color-scheme:dark }
@@ -299,7 +312,7 @@ html:has(.finder[open]) { overflow:hidden }
 .histogram i,.measure i,.measure div { border-radius:0 }
 .intelligence .region-layout input::placeholder { color:var(--soft) }
 .intelligence .about h2 { font-style:italic }
-.intelligence .about+div { --accent:50 80 66; --accent-fg:27 57 47; padding:1rem; line-height:1.6 }
+.intelligence .about+div { --accent:50 80 66; --accent-fg:27 57 47; padding:1em; font-size:.9em; line-height:1.6 }
 .orbit .wordmark { overflow:hidden; white-space:nowrap; padding-block:.1em }
 @media(max-width:1050px) {
   .orbit .standfirst { max-width:38vw }
@@ -311,20 +324,20 @@ html:has(.finder[open]) { overflow:hidden }
   .orbit .intelligence .coverage { flex-wrap:wrap }
   .orbit .intelligence .stat { padding:1.4em 0 }
   .intelligence .stat strong { padding:0 }
-  .orbit :is(.glass,.text-link) { font-size:10.5px }
-  .orbit .journey-foot { font-size:11px }
+  .orbit :is(.glass,.text-link) { font-size:clamp(11px,3.2vw,14px); letter-spacing:.07em }
+  .orbit .journey-foot { font-size:13px }
 }
 @media(max-width:800px) and (orientation:portrait) {
-  .orbit .standfirst { max-width:85vw; font-size:clamp(13px,1.75svh,17px); margin:.6em 0 1.2em }
+  .orbit .standfirst { max-width:85vw; font-size:clamp(16px,2svh,19px); margin:.6em 0 1.2em }
   .orbit .journey-foot { padding:0; border:0 }
   .journey-foot nav button b { max-width:17vw }
   .journey-foot nav button { flex:1; min-width:0; text-align:center }
   .journey-foot nav button b { margin:auto }
   .orbit .second-title { font-size:min(14.6vw,7.6svh) }
-  .orbit .info-panel { max-height:43svh; background:#0c1b21e8; padding:14px 16px }
+  .orbit .info-panel { max-height:43svh; background:#0c1b21e8; padding:14px 16px; font-size:15px }
   .orbit .pin-key { margin-top:1em }
   .orbit .info-panel .local-report a { font-size:1.25em }
-  .orbit .actions { gap:1.5em }
+  .orbit .opening .actions { gap:1.5em }
   .orbit .info-panel .byline { font-size:.88em }
   .orbit .stage.step-0 .camera-controls { top:65%; background:#0e1e25a8 }
 }
@@ -338,7 +351,7 @@ html:has(.finder[open]) { overflow:hidden }
   .orbit .dashboard { padding:.6em }
   .orbit .nav-end .dashboard svg { display:none }
 }
-.reference-plate { max-width:510px; margin:2.2em auto; min-height:120px }
+.reference-plate { max-width:30em; margin:2.2em auto; min-height:120px }
 .reference-plate path { transition:fill .36s }
 .reference-plate figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; font:italic 450 1.05em/1.3 var(--display); margin-top:1em; color:var(--soft) }
 .orbit .excerpt { line-height:1.7; margin-bottom:1.6em; color:#41584f; font-size:1.02em }

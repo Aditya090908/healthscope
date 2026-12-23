@@ -26,7 +26,7 @@ export function destination(w,h,time,route,idle) {
 
   const radius=mobile?Math.min(w*.57,h*.275):Math.min(w*.349,h*.51);
   const initial={
-    x:mobile?w*.57:Math.max(w*.772,w*.456+radius),y:h*(mobile?.77:.574),
+    x:mobile?w*.57:Math.max(w*.772,w*.485+radius),y:h*(mobile?.77:.574),
     r:radius,lon:57+idle,lat:18,
   };
   const horizonLon=mobile?90:86;

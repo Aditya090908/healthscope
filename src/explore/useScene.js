@@ -51,8 +51,7 @@ export function useJourney(root,motion,whoTime,cdcTime) {
       if(!enabled)return;
       if(!mobile){
         const glide=new Lenis({lerp:.105,smoothWheel:true,syncTouch:false,
-          // useMotion already gates this instance on the OS preference or
-          // the visitor's explicit Play choice. Keep both animations in sync.
+          // The site's Pause control stops Lenis and the globe together.
           respectReducedMotion:false,
           prevent:el=>el.matches('dialog,select,textarea,.leaflet-container,table') ||
             (el.hasAttribute('data-native-scroll') && el.scrollHeight>el.clientHeight)});

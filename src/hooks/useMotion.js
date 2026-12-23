@@ -3,37 +3,34 @@ import { useLayoutEffect, useState } from 'react';
 const compact = '(max-width: 679px), (max-width: 800px) and (orientation: portrait), (pointer: coarse) and (max-width: 1024px)';
 const reduced = '(prefers-reduced-motion: reduce)';
 
-// An explicit play choice only affects this tab. A change to the system
-// preference returns control to the OS. Compact devices use native scrolling.
-function settings() {
-  return { mobile: matchMedia(compact).matches, reduce: matchMedia(reduced).matches };
-}
+// The standard link and legacy ?motion=on links open the same experience.
+const motionEnabled = () => new URL(location.href).searchParams.get('motion') !== 'off';
 
 export default function useMotion() {
-  const [media,setMedia] = useState(settings);
-  const [choice,setChoice] = useState(() => new URL(location.href).searchParams.get('motion'));
-  function choose(value) {
+  const [mobile,setMobile] = useState(() => matchMedia(compact).matches);
+  const [enabled,setEnabled] = useState(motionEnabled);
+  function choose(play) {
     const url = new URL(location.href);
-    if (value) url.searchParams.set('motion', value);
-    else url.searchParams.delete('motion');
+    if (play) url.searchParams.delete('motion');
+    else url.searchParams.set('motion', 'off');
     history.replaceState(history.state, '', url);
-    setChoice(value);
+    setEnabled(play);
   }
   useLayoutEffect(() => {
     const layout = matchMedia(compact);
     const preference = matchMedia(reduced);
-    const resize = () => setMedia(settings());
-    const reset = () => { choose(null); resize(); };
-    const restore = () => setChoice(new URL(location.href).searchParams.get('motion'));
+    const resize = () => setMobile(layout.matches);
+    // Honor a switch to reduced motion while the site is open.
+    const pause = event => { if (event.matches) choose(false); };
+    const restore = () => setEnabled(motionEnabled());
     layout.addEventListener('change',resize);
-    preference.addEventListener('change',reset);
+    preference.addEventListener('change',pause);
     window.addEventListener('popstate',restore);
     return () => {
       layout.removeEventListener('change',resize);
-      preference.removeEventListener('change',reset);
+      preference.removeEventListener('change',pause);
       window.removeEventListener('popstate',restore);
     };
   },[]);
-  const enabled = choice === 'on' || (!media.reduce && choice !== 'off');
-  return { enabled, mobile: media.mobile, toggle: () => choose(enabled ? 'off' : 'on') };
+  return { enabled, mobile, toggle: () => choose(!enabled) };
 }
