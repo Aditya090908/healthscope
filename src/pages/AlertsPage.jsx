@@ -1,3 +1,4 @@
+import { Reveal } from '../components/common/Reveal.jsx';
 
 import { useMemo, useState } from 'react';
 import { Bell, CheckCheck, Download } from 'lucide-react';
@@ -112,7 +113,7 @@ export default function AlertsPage() {
 
       {/* EXISTING SIMULATED ALERT STATISTICS */}
       <h2 className="mb-3 text-sm font-semibold text-ink">Local alerts · Demo data</h2>
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Reveal className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ['Unread', unreadCount],
           ['Critical', stats.critical],
@@ -129,7 +130,7 @@ export default function AlertsPage() {
             </p>
           </div>
         ))}
-      </div>
+      </Reveal>
 
       {/* EXISTING SIMULATED ALERT FILTERS */}
       <Card className="overflow-hidden">

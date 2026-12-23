@@ -3,6 +3,12 @@
 @media screen {
   html:has(.dashboard-shell) {
     font-size: clamp(100%, min(1.12vw, 2.18vh), 325%);
+    /* Don't start a native smooth scroll for each Lenis frame. */
+    scroll-behavior: auto;
+    scrollbar-gutter: stable;
+  }
+  html:has(.dashboard-shell [aria-modal="true"]) {
+    overflow: hidden;
   }
 }
 
@@ -15,6 +21,9 @@
 }
 .dark .dashboard-shell { --editorial: #eebe89; }
 .dashboard-width { max-width: 92rem; }
+/* A separate sticky layer avoids re-blurring the map on every scroll frame.
+   It also anchors the mobile menus to the header. */
+.dashboard-header { transform: translateZ(0); }
 .dashboard-shell .text-xs { font-size: .9rem; line-height: 1.45; }
 .dashboard-shell .text-sm { font-size: 1rem; line-height: 1.5; }
 .dashboard-shell :is(.text-\[10px\], .text-\[11px\]) { font-size: .8rem; line-height: 1.25; }
@@ -105,4 +114,71 @@
 }
 @media (max-height: 560px) {
   .dashboard-header { position: relative; }
+}
+
+.dashboard-shell :is([role="dialog"] aside, .overflow-y-auto, [role="listbox"]) {
+  overscroll-behavior-y: contain;
+}
+.dashboard-shell[data-motion="off"] :is(.healthscope-ring, .animate-soft-pulse, .animate-slide-in-right, .animate-fade-in) {
+  animation: none;
+}
+
+@keyframes dashboard-enter {
+  from { opacity: 0; transform: translateY(var(--rise, 16px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dashboard-plot {
+  from { opacity: .2; transform: var(--plot-start, scaleY(.12)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dashboard-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .dashboard-shell[data-motion="on"] {
+    --enter: dashboard-enter .66s cubic-bezier(.2, .75, .24, 1) backwards;
+  }
+  .dashboard-shell[data-motion="on"] :is(.dashboard-kicker, .dashboard-intro) {
+    animation: var(--enter);
+  }
+  .dashboard-shell[data-motion="on"] .dashboard-intro { animation-delay: 55ms; }
+  .dashboard-shell [data-entrance="waiting"] { opacity: 0; }
+  .dashboard-shell [data-entrance="shown"] { animation: var(--enter); }
+  .dashboard-shell .grid > [data-entrance="shown"]:nth-child(even) { animation-delay: 70ms; }
+
+  /* Animate the plotted SVG groups once in view. Axes, hit targets and
+     legends stay in place without interpolating every data point in React. */
+  .dashboard-shell [data-entrance="shown"] :is(.recharts-bar-rectangles, .recharts-area, .recharts-line, .recharts-pie) {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: dashboard-plot .68s cubic-bezier(.2, .7, .25, 1) .09s backwards;
+  }
+  .dashboard-shell [data-entrance="shown"] .horizontal-bars .recharts-bar-rectangles {
+    --plot-start: scaleX(.12);
+    transform-origin: left;
+  }
+  .dashboard-shell [data-entrance="shown"] .recharts-pie {
+    --plot-start: scale(.86);
+    transform-origin: center;
+  }
+  @supports (animation-timeline: scroll()) {
+    .dashboard-shell[data-motion="on"] .dashboard-header::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background: var(--editorial);
+      transform-origin: left;
+      transform: scaleX(0);
+      animation: dashboard-progress linear;
+      animation-timeline: scroll(root block);
+      pointer-events: none;
+    }
+  }
+}
+
+@media (pointer: coarse), (max-width: 800px) {
+  .dashboard-shell { --rise: 6px; }
 }

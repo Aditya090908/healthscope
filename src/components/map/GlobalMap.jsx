@@ -207,6 +207,7 @@ export default function GlobalMap({
     <div className={`relative isolate overflow-hidden ${className}`} style={{ height: `${height / 16}rem` }}>
       <div
         ref={containerRef}
+        data-lenis-prevent={compact ? undefined : ''}
         className="healthscope-map h-full w-full"
         role="application"
         aria-label="Interactive global outbreak map. The same figures are listed on the Country intelligence page."

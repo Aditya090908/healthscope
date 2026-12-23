@@ -1,3 +1,4 @@
+import { Reveal } from '../components/common/Reveal.jsx';
 import { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
@@ -42,7 +43,7 @@ export default function DiseasesPage({ param }) {
         description="Track each disease across the monitored countries, with a consistent risk classification. Choose a disease to see where it is spreading and how it has moved."
       />
 
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Diseases">
+      <Reveal as="ul" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Diseases">
         {diseaseRows.map((row) => {
           const active = row.id === selected.id;
           return (
@@ -80,7 +81,7 @@ export default function DiseasesPage({ param }) {
             </li>
           );
         })}
-      </ul>
+      </Reveal>
 
       <section className="mt-8" aria-labelledby="disease-detail-title" key={selected.id}>
         <div className="mb-4 flex flex-wrap items-start justify-between gap-4">

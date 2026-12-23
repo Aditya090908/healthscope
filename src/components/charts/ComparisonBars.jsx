@@ -19,8 +19,8 @@ export default function ComparisonBars({ rows, currentLabel = 'Current period', 
           <YAxis tickFormatter={formatCompact} tick={tick} tickLine={false} axisLine={false} width={56 * scale} />
           <Tooltip content={<ChartTooltip valueFormatter={formatCompact} />} cursor={{ fill: t.cursor }} />
           {hasPrevious && <Legend content={<ChartLegend />} />}
-          {hasPrevious && <Bar dataKey="previous" name={previousLabel} fill={t.previous} radius={[3, 3, 0, 0]} maxBarSize={28 * scale} />}
-          <Bar dataKey="current" name={currentLabel} fill={t.accent} radius={[3, 3, 0, 0]} maxBarSize={28 * scale} />
+          {hasPrevious && <Bar isAnimationActive={false} dataKey="previous" name={previousLabel} fill={t.previous} radius={[3, 3, 0, 0]} maxBarSize={28 * scale} />}
+          <Bar isAnimationActive={false} dataKey="current" name={currentLabel} fill={t.accent} radius={[3, 3, 0, 0]} maxBarSize={28 * scale} />
         </BarChart>
       </ResponsiveContainer>
     </div>

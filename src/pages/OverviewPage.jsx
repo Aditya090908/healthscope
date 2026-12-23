@@ -72,7 +72,7 @@ export default function OverviewPage() {
       </Reveal>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <Card className="overflow-hidden xl:col-span-2">
+        <Card className="flex flex-col overflow-hidden xl:col-span-2">
           <CardHeader
             title="Outbreak map"
             subtitle="Marker size shows cumulative reported cases. Colour shows risk level. Select a marker for country details."
@@ -83,7 +83,7 @@ export default function OverviewPage() {
             }
             className="pb-4"
           />
-          <GlobalMap rows={countryRows} metric="cases" selectedCode={selectedCode} onSelect={selectCountry} height={440} compact />
+          <GlobalMap rows={countryRows} metric="cases" selectedCode={selectedCode} onSelect={selectCountry} height={440} className="grow" compact />
         </Card>
 
         <Card className="flex flex-col">

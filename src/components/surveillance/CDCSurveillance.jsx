@@ -22,6 +22,8 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
+import { Card } from '../common/Card.jsx';
+import { Reveal } from '../common/Reveal.jsx';
 import Button from '../common/Button.jsx';
 import PageHeader from '../common/PageHeader.jsx';
 import useChartScale from '../../hooks/useChartScale.js';
@@ -82,7 +84,7 @@ function StatCard({ label, value, detail, icon: Icon }) {
 
 function ChartCard({ title, description, children }) {
   return (
-    <section className="dashboard-card border border-line bg-panel p-5">
+    <Card className="p-5">
       <h3 className="dashboard-subhead">{title}</h3>
 
       <p className="mt-1 text-xs text-ink-muted">
@@ -92,7 +94,7 @@ function ChartCard({ title, description, children }) {
       <div className="mt-5 h-[27rem] w-full overflow-x-auto sm:h-[24rem]">
         {children}
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -437,7 +439,7 @@ export default function CDCSurveillance() {
       </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Reveal className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Records fetched"
           value={formatNumber(data.record_count)}
@@ -469,7 +471,7 @@ export default function CDCSurveillance() {
           detail={`${formatNumber(data.pagination?.records_fetched)} records retrieved`}
           icon={CheckCircle2}
         />
-      </div>
+      </Reveal>
 
       {/* Disease charts */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
@@ -481,6 +483,7 @@ export default function CDCSurveillance() {
           <ResponsiveContainer width="100%" height="100%" onResize={setChartWidth}>
             <BarChart
               data={topDiseases}
+              className="horizontal-bars"
               layout="vertical"
               margin={{ left: 0, right: 24 * scale, top: 5, bottom: 5 }}
             >
@@ -501,6 +504,7 @@ export default function CDCSurveillance() {
               <Tooltip content={<ChartTooltip />} />
 
               <Bar
+                isAnimationActive={false}
                 dataKey="ytd"
                 name="Cumulative YTD"
                 fill={theme.accent}
@@ -517,6 +521,7 @@ export default function CDCSurveillance() {
           <ResponsiveContainer width="100%" height="100%" onResize={setChartWidth}>
             <BarChart
               data={topDiseases}
+              className="horizontal-bars"
               layout="vertical"
               margin={{ left: 0, right: 24 * scale, top: 5, bottom: 5 }}
             >
@@ -540,6 +545,7 @@ export default function CDCSurveillance() {
               />
 
               <Bar
+                isAnimationActive={false}
                 dataKey="ytd"
                 name="Current YTD"
                 fill={theme.accent}
@@ -547,6 +553,7 @@ export default function CDCSurveillance() {
               />
 
               <Bar
+                isAnimationActive={false}
                 dataKey="previousYtd"
                 name="Previous YTD"
                 fill={theme.previous}
@@ -558,7 +565,7 @@ export default function CDCSurveillance() {
       </div>
 
       {/* Reporting-area comparison */}
-      <section className="dashboard-card border border-line bg-panel p-5">
+      <Card className="p-5">
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -614,6 +621,7 @@ export default function CDCSurveillance() {
               <Legend />
 
               <Bar
+                isAnimationActive={false}
                 dataKey="ytd"
                 name="Current YTD"
                 fill={theme.accent}
@@ -621,6 +629,7 @@ export default function CDCSurveillance() {
               />
 
               <Bar
+                isAnimationActive={false}
                 dataKey="previousYtd"
                 name="Previous YTD"
                 fill={theme.previous}
@@ -629,7 +638,7 @@ export default function CDCSurveillance() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </section>
+      </Card>
 
       {/* Current week vs 52-week maximum */}
       <ChartCard
@@ -665,6 +674,7 @@ export default function CDCSurveillance() {
             <Legend />
 
             <Bar
+              isAnimationActive={false}
               dataKey="currentWeek"
               name="Current week"
               fill={theme.accent}
@@ -672,6 +682,7 @@ export default function CDCSurveillance() {
             />
 
             <Bar
+              isAnimationActive={false}
               dataKey="max52Week"
               name="Previous 52-week maximum"
               fill={theme.previous}

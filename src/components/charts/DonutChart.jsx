@@ -11,6 +11,7 @@ export default function DonutChart({ data, centerLabel = 'Total', selectedKey, o
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
+              isAnimationActive={false}
               data={data}
               dataKey="value"
               nameKey="name"

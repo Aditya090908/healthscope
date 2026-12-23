@@ -6,9 +6,12 @@ import SearchBox from '../components/common/SearchBox.jsx';
 import CountryPanel from '../components/country/CountryPanel.jsx';
 import PrintReport from '../components/print/PrintReport.jsx';
 import { NAV_ITEMS } from './navigation.js';
+import { MotionContext } from '../components/common/Reveal.jsx';
+import useDashboardMotion from './useDashboardMotion.js';
 import './dashboard.css';
 
 export default function AppShell({ route, children }) {
+  const motion = useDashboardMotion(route);
   const section = NAV_ITEMS.findIndex(({ id }) => route.name === id);
   const navigation = useRef(null);
 
@@ -26,12 +29,12 @@ export default function AppShell({ route, children }) {
 
   return (
     <>
-      <div className="dashboard-shell healthscope-print-hide flex min-h-screen flex-col">
+      <div className="dashboard-shell healthscope-print-hide flex min-h-screen flex-col" data-motion={motion ? 'on' : 'off'}>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-canvas">
           Skip to content
         </a>
         <DataNoticeBar />
-        <header className="dashboard-header sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur-md">
+        <header className="dashboard-header sticky top-0 z-30 border-b border-line bg-canvas/95">
           <div className="mx-auto flex dashboard-width flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-3 sm:px-6">
             <Logo className="order-1" />
             <nav ref={navigation} aria-label="Primary" className="order-5 -mx-1 w-full overflow-x-auto">
@@ -66,11 +69,11 @@ export default function AppShell({ route, children }) {
 
         <main id="main" className="mx-auto w-full dashboard-width flex-1 px-4 py-8 sm:px-6">
           {section >= 0 && (
-            <p className="dashboard-kicker">
+            <p key={route.name} className="dashboard-kicker">
               <span>{String(section + 1).padStart(2, '0')}</span> {NAV_ITEMS[section].label}
             </p>
           )}
-          {children}
+          <MotionContext.Provider value={motion}>{children}</MotionContext.Provider>
         </main>
 
         <footer className="border-t border-line px-4 py-6 text-xs text-ink-muted sm:px-6">

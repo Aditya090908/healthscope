@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, RefreshCw } from 'lucide-react';
-import { Card, CardHeader } from '../common/Card.jsx';
+import { ScrollBlock, CardHeader } from '../common/Card.jsx';
 import Button from '../common/Button.jsx';
 import EmptyState from '../common/EmptyState.jsx';
 import { fetchWhoReports, reportUrl } from '../../services/whoApi.js';
@@ -43,7 +43,7 @@ export default function WHOReports() {
   }, [loadReports]);
 
   return (
-    <Card className="mb-6 overflow-hidden">
+    <section className="dashboard-card mb-6 overflow-hidden border border-line bg-panel">
       <CardHeader
         title="WHO outbreak intelligence"
         subtitle="Official outbreak reports published by the World Health Organization. These are reports, not a complete global case-count database."
@@ -105,7 +105,7 @@ export default function WHOReports() {
               const url = reportUrl(report.source_url);
 
               return (
-                <article key={report.id} className="py-4 first:pt-2">
+                <ScrollBlock as="article" key={report.id} className="py-4 first:pt-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-medium text-teal-700 dark:text-teal-300">
                       World Health Organization
@@ -141,12 +141,12 @@ export default function WHOReports() {
                       </a>
                     )}
                   </div>
-                </article>
+                </ScrollBlock>
               );
             })}
           </div>
         )}
       </div>
-    </Card>
+    </section>
   );
 }

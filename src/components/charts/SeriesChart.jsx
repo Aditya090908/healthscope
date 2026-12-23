@@ -56,13 +56,14 @@ export default function SeriesChart({
           {showLegend && keys.length > 1 && <Legend content={<ChartLegend />} />}
           {keys.map((k) => {
             if (variant === 'bar') {
-              return <Bar key={k.key} dataKey={k.key} name={k.label} fill={k.color} stackId={stacked ? 'stack' : undefined} maxBarSize={36 * scale} radius={stacked ? 0 : [3, 3, 0, 0]} />;
+              return <Bar isAnimationActive={false} key={k.key} dataKey={k.key} name={k.label} fill={k.color} stackId={stacked ? 'stack' : undefined} maxBarSize={36 * scale} radius={stacked ? 0 : [3, 3, 0, 0]} />;
             }
             if (variant === 'line') {
-              return <Line key={k.key} type="monotone" dataKey={k.key} name={k.label} stroke={k.color} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />;
+              return <Line isAnimationActive={false} key={k.key} type="monotone" dataKey={k.key} name={k.label} stroke={k.color} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />;
             }
             return (
               <Area
+                isAnimationActive={false}
                 key={k.key}
                 type="monotone"
                 dataKey={k.key}

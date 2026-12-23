@@ -1,3 +1,4 @@
+import { Reveal } from '../components/common/Reveal.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { BarChart3, Download } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
@@ -137,7 +138,7 @@ export default function AnalyticsPage() {
         </Card>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Reveal className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MiniStat label={`Cases, ${periodLabel.toLowerCase()}`} value={formatInt(totals.cases)} sub={`${filtered.length} outbreaks in selection`} />
             <MiniStat label={`Fatalities, ${periodLabel.toLowerCase()}`} value={formatInt(totals.deaths)} sub={`${totals.cases ? ((totals.deaths / totals.cases) * 100).toFixed(2) : '0.00'}% of cases`} />
             <MiniStat label="Average per day" value={formatInt(totals.avg)} sub="New cases" />
@@ -146,7 +147,7 @@ export default function AnalyticsPage() {
               value={totals.change == null ? 'Not available' : <TrendChip trend={totals.change > 10 ? 'rising' : totals.change < -10 ? 'falling' : 'stable'} pct={totals.change} />}
               sub={totals.change == null ? 'A 12-month window has no earlier period' : `Compared with the ${periodLabel.toLowerCase()} before`}
             />
-          </div>
+          </Reveal>
 
           <div className="mt-6 grid gap-6 xl:grid-cols-2">
             <Card className="pb-4">

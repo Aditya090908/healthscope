@@ -116,8 +116,8 @@ body { font-feature-settings: 'cv11', 'ss01'; }
 
 .healthscope-ring { animation: healthscope-ring 2.6s ease-in-out infinite; }
 @keyframes healthscope-ring {
-  0%, 100% { stroke-opacity: 0.12; }
-  50% { stroke-opacity: 0.85; }
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.85; }
 }
 
 /* ------------------------------------------------------------------ */
