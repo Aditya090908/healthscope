@@ -26,7 +26,7 @@ export function DataNoticeBar() {
 export function StatusIndicator({ className = '' }) {
   return (
     <span
-      className={`inline-flex flex-wrap items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-medium text-accent-fg ${className}`}
+      className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 border-l-2 border-accent pl-3 py-1 text-xs font-medium text-accent-fg ${className}`}
       title={DATA_SOURCE.note}
     >
       <span
@@ -34,19 +34,19 @@ export function StatusIndicator({ className = '' }) {
         aria-hidden="true"
       />
 
-      Demo data · Simulated dashboard metrics
+      <span>Demo data · Simulated dashboard metrics</span>
 
       <span
-        className="h-3 w-px bg-accent/40"
+        className="hidden h-3 w-px bg-accent/40 md:block"
         aria-hidden="true"
       />
 
-      <span className="text-ink-muted">
+      <span className="w-full text-ink-muted md:w-auto">
         WHO reports in Alerts
       </span>
 
       <span
-        className="h-3 w-px bg-accent/40"
+        className="hidden h-3 w-px bg-accent/40 md:block"
         aria-hidden="true"
       />
 

@@ -49,8 +49,8 @@ export default function OverviewPage() {
   return (
     <>
       <PageHeader
-        title="Global Health Analytics Platform"
-        description="Monitor outbreaks, country risk and disease trends across 40 monitored countries. Every figure on this dashboard comes from a simulated demonstration dataset."
+        title={<>Global health <em>analytics</em></>}
+        description="Explore simulated outbreaks and disease trends across 40 countries."
         actions={
           <>
             <Button icon={Download} onClick={() => downloadCsv('healthscope-outbreaks.csv', outbreaks, OUTBREAK_COLUMNS)}>
@@ -65,7 +65,7 @@ export default function OverviewPage() {
         <DataStatusBar />
       </PageHeader>
 
-      <Reveal className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Reveal className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {metricCards.map((card) => (
           <MetricCard key={card.id} card={card} />
         ))}
@@ -146,7 +146,7 @@ export default function OverviewPage() {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Card className="p-5">
-          <h2 className="mb-4 text-sm font-semibold text-ink">Cases by disease, last 90 days</h2>
+          <h2 className="dashboard-subhead mb-4 text-ink">Cases by disease, last 90 days</h2>
           <DonutChart data={diseaseShare} centerLabel="Cases" selectedKey={selectedDisease} onSelect={(k) => setSelectedDisease((cur) => (cur === k ? null : k))} />
           {selectedDisease && (
             <a href={`#/diseases/${selectedDisease}`} className="mt-3 inline-block text-sm font-medium text-accent-fg hover:underline">

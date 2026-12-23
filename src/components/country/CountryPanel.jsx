@@ -80,7 +80,7 @@ export default function CountryPanel() {
   return (
     <div className="healthscope-print-hide fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="country-panel-title">
       <button type="button" aria-label="Close country details" tabIndex={-1} onClick={close} className="absolute inset-0 animate-fade-in bg-canvas/70 backdrop-blur-[2px]" />
-      <aside ref={panelRef} tabIndex={-1} className="relative flex h-full w-full animate-slide-in-right outline-none focus:outline-none flex-col overflow-y-auto border-l border-line-strong bg-panel shadow-panel sm:w-[520px]">
+      <aside ref={panelRef} tabIndex={-1} className="relative flex h-full w-full animate-slide-in-right outline-none focus:outline-none flex-col overflow-y-auto border-l border-line-strong bg-panel shadow-panel sm:w-[min(100%,36rem)]">
         <header className="sticky top-0 z-10 flex items-start gap-4 border-b border-line bg-panel/95 px-5 py-4 backdrop-blur">
           <CountryShape code={row.code} color={t.risk[row.risk.level]} className="shrink-0 rounded-lg border border-line bg-panel-2" />
           <div className="min-w-0 flex-1">

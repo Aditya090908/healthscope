@@ -7,7 +7,7 @@ export default function ChartTooltip({ active, payload, label, valueFormatter = 
     .sort((a, b) => (Number(b.value) || 0) - (Number(a.value) || 0));
   const total = items.reduce((s, p) => s + (Number(p.value) || 0), 0);
   return (
-    <div className="min-w-[150px] max-w-[260px] rounded-lg border border-line-strong bg-panel-2 px-3 py-2 text-xs shadow-panel">
+    <div className="min-w-40 max-w-[16rem] rounded-lg border border-line-strong bg-panel-2 px-3 py-2 text-xs shadow-panel">
       <div className="mb-1.5 font-medium text-ink">{labelFormatter ? labelFormatter(label, payload) : label}</div>
       <ul className="space-y-1">
         {items.map((p) => (

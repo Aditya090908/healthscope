@@ -6,8 +6,8 @@ import ChartTooltip from './ChartTooltip.jsx';
 export default function DonutChart({ data, centerLabel = 'Total', selectedKey, onSelect, height = 220 }) {
   const total = data.reduce((s, d) => s + d.value, 0);
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row">
-      <div className="relative w-full max-w-[220px] shrink-0" style={{ height }} role="img" aria-label={`${centerLabel} by category`}>
+    <div className="flex flex-wrap items-center justify-center gap-5">
+      <div className="relative w-full max-w-[13.75rem] shrink-0" style={{ height: `${height / 16}rem` }} role="img" aria-label={`${centerLabel} by category`}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -32,7 +32,7 @@ export default function DonutChart({ data, centerLabel = 'Total', selectedKey, o
           <span className="text-xs text-ink-muted">{centerLabel}</span>
         </div>
       </div>
-      <ul className="w-full min-w-0 flex-1 space-y-1">
+      <ul className="min-w-0 grow basis-64 space-y-1">
         {data.map((d) => {
           const share = total ? (d.value / total) * 100 : 0;
           const Row = onSelect ? 'button' : 'div';

@@ -47,12 +47,12 @@ export default function MapPage() {
         </div>
       </Card>
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <Card className="overflow-hidden">
           <GlobalMap rows={rows} metric={metric} selectedCode={selectedCode} onSelect={selectCountry} region={region} height={640} />
         </Card>
 
-        <Card className="flex max-h-[640px] flex-col">
+        <Card className="flex max-h-[40rem] flex-col">
           <div className="border-b border-line px-4 py-3">
             <h2 className="text-sm font-semibold text-ink">In view</h2>
             <p className="mt-1 text-xs text-ink-muted">

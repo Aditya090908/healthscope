@@ -5,7 +5,7 @@ import { SimulatedTag } from '../common/Badges.jsx';
 export default function MapLegend({ metricLabel, compact = false }) {
   const t = useChartTheme();
   return (
-    <div className="pointer-events-none absolute bottom-3 left-3 z-[500] max-w-[220px] rounded-lg border border-line-strong bg-panel/90 p-3 text-xs shadow-panel backdrop-blur-sm">
+    <div className="pointer-events-none absolute bottom-3 left-3 z-[500] max-w-[14rem] rounded-lg border border-line-strong bg-panel/90 p-3 text-xs shadow-panel backdrop-blur-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="font-medium text-ink">Risk level</span>
         <SimulatedTag />
@@ -22,7 +22,7 @@ export default function MapLegend({ metricLabel, compact = false }) {
         <div className="mt-2.5 border-t border-line pt-2.5">
           <div className="flex items-end gap-1.5" aria-hidden="true">
             {[6, 10, 16].map((r) => (
-              <span key={r} className="rounded-full border border-ink-faint" style={{ width: r, height: r }} />
+              <span key={r} className="rounded-full border border-ink-faint" style={{ width: `${r / 16}rem`, height: `${r / 16}rem` }} />
             ))}
           </div>
           <p className="mt-1.5 text-ink-muted">Marker size: {metricLabel.toLowerCase()}</p>

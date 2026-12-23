@@ -2,8 +2,8 @@ import { RISK_COLORS } from '../../utils/risk.js';
 
 const THEMES = {
   dark: {
-    grid: '#24364D',
-    axis: '#AEC4DC',
+    grid: '#394949',
+    axis: '#C8D0C8',
     cursor: 'rgba(169, 208, 179, 0.08)',
     accent: '#B1D7BE',
     previous: '#C9896C',
@@ -12,8 +12,8 @@ const THEMES = {
     border: '#5B7B76',
   },
   light: {
-    grid: '#D7E4EE',
-    axis: '#4D6278',
+    grid: '#D8D7CB',
+    axis: '#43514A',
     cursor: 'rgba(4, 111, 143, 0.07)',
     accent: '#256152',
     previous: '#B37860',

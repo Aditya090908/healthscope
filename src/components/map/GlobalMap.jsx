@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { COUNTRIES, COUNTRY_BY_CODE } from '../../data/countries.js';
 import { DISEASE_BY_ID } from '../../data/diseases.js';
+import useChartScale from '../../hooks/useChartScale.js';
 import useChartTheme from '../../hooks/useChartTheme.js';
 import { codeForFeature, worldFeatures } from '../../services/geoService.js';
 import { formatInt } from '../../utils/format.js';
@@ -45,7 +46,7 @@ function rowTooltip(row, metric, t) {
   const diseases = row.diseaseIds.map((id) => DISEASE_BY_ID[id].short).join(', ');
   return `
     <div style="min-width:170px">
-      <div style="font-weight:600;font-size:13px;margin-bottom:2px">${esc(row.name)}</div>
+      <div style="font-weight:600;font-size:1rem;margin-bottom:2px">${esc(row.name)}</div>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
         <span style="width:8px;height:8px;border-radius:9999px;background:${t.risk[row.risk.level]};display:inline-block"></span>
         <span>${level.label} risk</span>
@@ -54,7 +55,7 @@ function rowTooltip(row, metric, t) {
       <div style="display:flex;justify-content:space-between;gap:16px"><span style="opacity:.7">Fatalities</span><strong>${formatInt(row.deaths)}</strong></div>
       <div style="display:flex;justify-content:space-between;gap:16px"><span style="opacity:.7">Active outbreaks</span><strong>${row.activeOutbreaks}</strong></div>
       <div style="margin-top:6px;opacity:.7">${esc(diseases)}</div>
-      <div style="margin-top:6px;font-size:11px;opacity:.6">Click for details</div>
+      <div style="margin-top:6px;font-size:.86rem;opacity:.85">Click for details</div>
     </div>`;
 }
 
@@ -73,6 +74,7 @@ export default function GlobalMap({
   className = '',
 }) {
   const t = useChartTheme();
+  const scale = useChartScale();
   const containerRef = useRef(null);
   const mapState = useRef({ map: null, geo: null, markers: null });
   const live = useRef({});
@@ -164,14 +166,14 @@ export default function GlobalMap({
     ordered.forEach((row) => {
       const country = COUNTRY_BY_CODE[row.code];
       const color = t.risk[row.risk.level];
-      const radius = 5 + Math.sqrt(metricMeta.get(row) / max) * span;
+      const radius = (5 + Math.sqrt(metricMeta.get(row) / max) * span) * scale;
       const latlng = [country.lat, country.lng];
 
       if (row.risk.level === 'critical') {
-        L.circleMarker(latlng, { radius: radius + 6, color, weight: 1.2, fill: false, className: 'healthscope-ring', interactive: false }).addTo(markers);
+        L.circleMarker(latlng, { radius: radius + 6 * scale, color, weight: 1.2, fill: false, className: 'healthscope-ring', interactive: false }).addTo(markers);
       }
       if (selectedCode === row.code) {
-        L.circleMarker(latlng, { radius: radius + 5, color: t.accent, weight: 2, fill: false, interactive: false }).addTo(markers);
+        L.circleMarker(latlng, { radius: radius + 5 * scale, color: t.accent, weight: 2, fill: false, interactive: false }).addTo(markers);
       }
       const marker = L.circleMarker(latlng, { radius, color, weight: 1.5, fillColor: color, fillOpacity: 0.38 });
       marker.bindTooltip(rowTooltip(row, metricMeta, t), { className: 'healthscope-tooltip', direction: 'top', offset: [0, -radius], opacity: 1 });
@@ -180,7 +182,7 @@ export default function GlobalMap({
       marker.on('mouseout', () => marker.setStyle({ fillOpacity: 0.38, weight: 1.5 }));
       marker.addTo(markers);
     });
-  }, [rows, rowsByCode, metricMeta, selectedCode, t, compact]);
+  }, [rows, rowsByCode, metricMeta, selectedCode, t, compact, scale]);
 
   // Fly to the chosen region.
   useEffect(() => {
@@ -202,7 +204,7 @@ export default function GlobalMap({
     'flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-panel/90 text-ink-muted shadow-panel backdrop-blur-sm transition-colors hover:border-accent/60 hover:text-accent-fg';
 
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ height }}>
+    <div className={`relative isolate overflow-hidden ${className}`} style={{ height: `${height / 16}rem` }}>
       <div
         ref={containerRef}
         className="healthscope-map h-full w-full"

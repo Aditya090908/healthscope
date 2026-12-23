@@ -12,7 +12,6 @@ import {
 } from 'recharts';
 
 import {
-  Activity,
   RefreshCw,
   Download,
   Search,
@@ -23,6 +22,10 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
+import Button from '../common/Button.jsx';
+import PageHeader from '../common/PageHeader.jsx';
+import useChartScale from '../../hooks/useChartScale.js';
+import useChartTheme from '../../hooks/useChartTheme.js';
 import { fetchLatestCDCSurveillance } from '../../services/cdcApi';
 
 const numberFormat = new Intl.NumberFormat('en-US');
@@ -60,17 +63,17 @@ function metricLabel(metric) {
 
 function StatCard({ label, value, detail, icon: Icon }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <div className="border-t border-line-strong pt-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-500">{label}</p>
-        <Icon className="h-5 w-5 text-amber-500" />
+        <p className="text-sm text-ink-muted">{label}</p>
+        <Icon className="h-5 w-5 text-accent-fg" />
       </div>
 
-      <p className="mt-3 text-2xl font-bold tracking-tight">
+      <p className="dashboard-value mt-3">
         {value}
       </p>
 
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-ink-muted">
         {detail}
       </p>
     </div>
@@ -79,14 +82,14 @@ function StatCard({ label, value, detail, icon: Icon }) {
 
 function ChartCard({ title, description, children }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-      <h3 className="font-semibold">{title}</h3>
+    <section className="dashboard-card border border-line bg-panel p-5">
+      <h3 className="dashboard-subhead">{title}</h3>
 
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-ink-muted">
         {description}
       </p>
 
-      <div className="mt-5 h-72 w-full">
+      <div className="mt-5 h-[27rem] w-full overflow-x-auto sm:h-[24rem]">
         {children}
       </div>
     </section>
@@ -97,8 +100,8 @@ function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
 
   return (
-    <div className="rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm shadow-xl">
-      <p className="mb-2 font-semibold text-white">{label}</p>
+    <div className="rounded-lg border border-line-strong bg-panel-2 p-3 text-sm shadow-xl">
+      <p className="mb-2 font-semibold text-ink">{payload[0].payload.disease || label}</p>
 
       {payload.map((item) => (
         <p key={item.dataKey} style={{ color: item.color }}>
@@ -110,6 +113,19 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export default function CDCSurveillance() {
+  const theme = useChartTheme();
+  const scale = useChartScale();
+  const tick = { fill: theme.axis, fontSize: 14 * scale };
+  const [chartWidth, setChartWidth] = useState(0);
+  const narrow = chartWidth > 0 && chartWidth < 440 * scale;
+  const nameAxis = {
+    type: 'category',
+    dataKey: 'shortName',
+    tick,
+    interval: 0,
+    width: (narrow ? 130 : 210) * scale,
+    tickFormatter: (name) => narrow && name.length > 15 ? name.slice(0, 14) + '…' : name,
+  };
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -358,7 +374,7 @@ export default function CDCSurveillance() {
 
   if (loading) {
     return (
-      <div className="flex min-h-72 items-center justify-center gap-3 text-slate-500">
+      <div className="flex min-h-72 items-center justify-center gap-3 text-ink-muted">
         <RefreshCw className="h-5 w-5 animate-spin" />
         Loading CDC surveillance data...
       </div>
@@ -376,7 +392,7 @@ export default function CDCSurveillance() {
 
         <button
           onClick={loadData}
-          className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-white"
+          className="mt-4 rounded-sm border border-line-strong px-4 py-2 text-ink"
         >
           Retry
         </button>
@@ -385,66 +401,34 @@ export default function CDCSurveillance() {
   }
 
   return (
-    <div className="surveillance space-y-6 text-slate-900 dark:text-slate-100">
+    <div className="surveillance space-y-6 text-ink">
 
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-amber-500/10 p-3 text-amber-500">
-              <Activity className="h-6 w-6" />
-            </div>
-
-            <div>
-              <h1 className="text-2xl font-bold">
-                CDC Disease Surveillance
-              </h1>
-
-              <p className="text-sm text-slate-500">
-                National Notifiable Diseases Surveillance System
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-3 text-sm text-slate-500">
-            Real CDC surveillance data across US reporting jurisdictions.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={loadData}
-            className="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm dark:border-slate-700"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Refresh
-          </button>
-
-          <button
-            onClick={exportCSV}
-            className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-black"
-          >
-            <Download className="h-4 w-4" />
-            Export CSV
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="CDC Disease Surveillance"
+        description="National Notifiable Diseases Surveillance System. Real CDC surveillance data across US reporting jurisdictions."
+        actions={
+          <>
+            <Button onClick={loadData} icon={RefreshCw}>Refresh</Button>
+            <Button onClick={exportCSV} icon={Download}>Export CSV</Button>
+          </>
+        }
+      />
 
       {/* Data status */}
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="rounded-full bg-green-500/10 px-3 py-1 font-medium text-green-600">
+        <span className="rounded-sm bg-green-500/10 px-3 py-1 font-medium text-accent-fg">
           LIVE API DATA
         </span>
 
-        <span className="rounded-full bg-amber-500/10 px-3 py-1 text-amber-600">
+        <span className="rounded-sm bg-amber-500/10 px-3 py-1 text-caution">
           Provisional
         </span>
 
-        <span className="text-slate-500">
+        <span className="text-ink-muted">
           Reporting period: {data.reporting_year}, Week {data.reporting_week}
         </span>
 
-        <span className="text-slate-500">
+        <span className="text-ink-muted">
           Updated:{' '}
           {data.fetched_at
             ? new Date(data.fetched_at).toLocaleString()
@@ -494,37 +478,32 @@ export default function CDCSurveillance() {
           title="Top 10 diseases by cumulative YTD"
           description="Summed numeric YTD values across reporting areas. Categories may overlap."
         >
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" onResize={setChartWidth}>
             <BarChart
               data={topDiseases}
               layout="vertical"
-              margin={{ left: 12, right: 28, top: 5, bottom: 5 }}
+              margin={{ left: 0, right: 24 * scale, top: 5, bottom: 5 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#334155"
+                stroke={theme.grid}
                 horizontal={false}
               />
 
               <XAxis
-                type="number"
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
+                type="number" height={34 * scale}
+                tick={tick}
                 tickFormatter={formatCompact}
               />
 
-              <YAxis
-                type="category"
-                dataKey="shortName"
-                width={175}
-                tick={{ fill: '#94a3b8', fontSize: 10 }}
-              />
+              <YAxis {...nameAxis} />
 
               <Tooltip content={<ChartTooltip />} />
 
               <Bar
                 dataKey="ytd"
                 name="Cumulative YTD"
-                fill="#f59e0b"
+                fill={theme.accent}
                 radius={[0, 5, 5, 0]}
               />
             </BarChart>
@@ -535,28 +514,19 @@ export default function CDCSurveillance() {
           title="YTD comparison by disease"
           description="Current reporting year versus previous-year cumulative YTD."
         >
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" onResize={setChartWidth}>
             <BarChart
               data={topDiseases}
-              margin={{ top: 8, right: 12, bottom: 35 }}
+              layout="vertical"
+              margin={{ left: 0, right: 24 * scale, top: 5, bottom: 5 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#334155"
+                stroke={theme.grid}
               />
 
-              <XAxis
-                dataKey="shortName"
-                angle={-30}
-                textAnchor="end"
-                interval={0}
-                tick={{ fill: '#94a3b8', fontSize: 9 }}
-              />
-
-              <YAxis
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
-                tickFormatter={formatCompact}
-              />
+              <XAxis type="number" height={34 * scale} tick={tick} tickFormatter={formatCompact} />
+              <YAxis {...nameAxis} />
 
               <Tooltip content={<ChartTooltip />} />
 
@@ -564,23 +534,23 @@ export default function CDCSurveillance() {
                 verticalAlign="top"
                 align="right"
                 wrapperStyle={{
-                  fontSize: '12px',
-                  paddingBottom: '12px',
+                  fontSize: '.9rem',
+                  paddingBottom: '.75rem',
                 }}
               />
 
               <Bar
                 dataKey="ytd"
                 name="Current YTD"
-                fill="#f59e0b"
-                radius={[4, 4, 0, 0]}
+                fill={theme.accent}
+                radius={[0, 5, 5, 0]}
               />
 
               <Bar
                 dataKey="previousYtd"
                 name="Previous YTD"
-                fill="#64748b"
-                radius={[4, 4, 0, 0]}
+                fill={theme.previous}
+                radius={[0, 5, 5, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -588,15 +558,15 @@ export default function CDCSurveillance() {
       </div>
 
       {/* Reporting-area comparison */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <section className="dashboard-card border border-line bg-panel p-5">
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-semibold">
+            <h3 className="dashboard-subhead">
               Reporting-area comparison
             </h3>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Compare cumulative YTD cases for a selected disease.
             </p>
           </div>
@@ -604,7 +574,7 @@ export default function CDCSurveillance() {
           <select
             value={selectedDisease}
             onChange={(e) => setSelectedDisease(e.target.value)}
-            className="max-w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-700"
+            className="max-w-full rounded-lg border border-line-strong bg-transparent px-3 py-2 text-sm"
           >
             {diseases.map((disease) => (
               <option key={disease} value={disease}>
@@ -614,28 +584,28 @@ export default function CDCSurveillance() {
           </select>
         </div>
 
-        <div className="mt-5 h-80">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="mt-5 h-[24rem] overflow-x-auto">
+          <ResponsiveContainer width="100%" height="100%" minWidth={620 * scale}>
             <BarChart
               data={areaComparison}
-              margin={{ left: 8, right: 20, bottom: 35 }}
+              margin={{ left: 8, right: 20, bottom: 8 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#334155"
+                stroke={theme.grid}
               />
 
               <XAxis
                 dataKey="area"
-                tick={{ fill: '#94a3b8', fontSize: 10 }}
-                angle={-25}
+                tick={tick}
+                angle={-40}
                 textAnchor="end"
                 interval={0}
-                height={65}
+                height={100 * scale}
               />
 
-              <YAxis
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
+              <YAxis width={64 * scale}
+                tick={tick}
                 tickFormatter={formatCompact}
               />
 
@@ -646,14 +616,14 @@ export default function CDCSurveillance() {
               <Bar
                 dataKey="ytd"
                 name="Current YTD"
-                fill="#f59e0b"
+                fill={theme.accent}
                 radius={[4, 4, 0, 0]}
               />
 
               <Bar
                 dataKey="previousYtd"
                 name="Previous YTD"
-                fill="#64748b"
+                fill={theme.previous}
                 radius={[4, 4, 0, 0]}
               />
             </BarChart>
@@ -666,27 +636,27 @@ export default function CDCSurveillance() {
         title="Current week vs 52-week maximum"
         description={`CDC reported values for ${selectedDisease || 'the selected disease'} across reporting areas. The maximum is a reference value, not a historical trend.`}
       >
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" minWidth={620 * scale}>
           <BarChart
             data={areaComparison}
-            margin={{ top: 8, right: 20, bottom: 35 }}
+            margin={{ top: 8, right: 20, bottom: 8 }}
           >
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#334155"
+              stroke={theme.grid}
             />
 
             <XAxis
               dataKey="area"
-              tick={{ fill: '#94a3b8', fontSize: 10 }}
-              angle={-25}
+              tick={tick}
+              angle={-40}
               textAnchor="end"
               interval={0}
-              height={65}
+              height={100 * scale}
             />
 
-            <YAxis
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
+            <YAxis width={64 * scale}
+              tick={tick}
               tickFormatter={formatCompact}
             />
 
@@ -697,14 +667,14 @@ export default function CDCSurveillance() {
             <Bar
               dataKey="currentWeek"
               name="Current week"
-              fill="#f59e0b"
+              fill={theme.accent}
               radius={[4, 4, 0, 0]}
             />
 
             <Bar
               dataKey="max52Week"
               name="Previous 52-week maximum"
-              fill="#64748b"
+              fill={theme.previous}
               radius={[4, 4, 0, 0]}
             />
           </BarChart>
@@ -712,23 +682,23 @@ export default function CDCSurveillance() {
       </ChartCard>
 
       {/* Surveillance records */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+      <section className="overflow-hidden rounded-xl border border-line">
 
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
-            <h3 className="font-semibold">
+            <h3 className="dashboard-subhead">
               CDC surveillance records
             </h3>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Search and filter the complete fetched reporting period.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex min-w-0 max-w-full flex-wrap gap-2">
 
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <div className="relative min-w-0 max-w-full">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
 
               <input
                 value={search}
@@ -737,7 +707,7 @@ export default function CDCSurveillance() {
                   setPage(1);
                 }}
                 placeholder="Search diseases..."
-                className="w-56 rounded-lg border border-slate-300 bg-transparent py-2 pl-9 pr-3 text-sm dark:border-slate-700"
+                className="w-56 rounded-lg border border-line-strong bg-transparent py-2 pl-9 pr-3 text-sm"
               />
             </div>
 
@@ -747,7 +717,7 @@ export default function CDCSurveillance() {
                 setArea(e.target.value);
                 setPage(1);
               }}
-              className="rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm dark:border-slate-700"
+              className="rounded-lg border border-line-strong bg-transparent px-3 py-2 text-sm"
             >
               <option value="All reporting areas">
                 All reporting areas
@@ -763,9 +733,9 @@ export default function CDCSurveillance() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px] text-left text-sm">
+          <table className="w-full min-w-[62.5rem] text-left text-sm">
 
-            <thead className="bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <thead className="bg-panel-2 text-ink-muted">
               <tr>
                 <th className="p-4">Reporting area</th>
                 <th className="p-4">Disease</th>
@@ -780,7 +750,7 @@ export default function CDCSurveillance() {
               {visibleRecords.map((record, index) => (
                 <tr
                   key={`${record.reporting_area}-${record.disease}-${index}`}
-                  className="border-t border-slate-200 dark:border-slate-800"
+                  className="border-t border-line"
                 >
                   <td className="p-4 font-medium">
                     {record.reporting_area}
@@ -813,14 +783,14 @@ export default function CDCSurveillance() {
         </div>
 
         {filteredRecords.length === 0 && (
-          <p className="p-8 text-center text-slate-500">
+          <p className="p-8 text-center text-ink-muted">
             No matching records found.
           </p>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line p-4">
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-muted">
             Showing{' '}
             {filteredRecords.length
               ? (page - 1) * PAGE_SIZE + 1
@@ -835,19 +805,19 @@ export default function CDCSurveillance() {
             <button
               disabled={page <= 1}
               onClick={() => setPage((current) => current - 1)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-xs disabled:opacity-40 dark:border-slate-700"
+              className="rounded-lg border border-line-strong px-3 py-2 text-xs disabled:opacity-40"
             >
               Previous
             </button>
 
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-ink-muted">
               Page {page} of {pageCount}
             </span>
 
             <button
               disabled={page >= pageCount}
               onClick={() => setPage((current) => current + 1)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-xs disabled:opacity-40 dark:border-slate-700"
+              className="rounded-lg border border-line-strong px-3 py-2 text-xs disabled:opacity-40"
             >
               Next
             </button>
@@ -857,10 +827,10 @@ export default function CDCSurveillance() {
       </section>
 
       {/* Source and interpretation */}
-      <div className="rounded-xl border border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800">
+      <div className="rounded-xl border border-line p-4 text-xs text-ink-muted">
 
         <div className="flex items-center gap-2 font-semibold">
-          <AlertCircle className="h-4 w-4 text-amber-500" />
+          <AlertCircle className="h-4 w-4 text-accent-fg" />
           Data interpretation
         </div>
 
@@ -887,7 +857,7 @@ export default function CDCSurveillance() {
           href={data.source_url}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-block text-blue-500 hover:underline"
+          className="mt-3 inline-block text-accent-fg hover:underline"
         >
           View original CDC dataset ↗
         </a>

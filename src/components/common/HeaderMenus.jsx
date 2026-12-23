@@ -7,7 +7,7 @@ import Popover from './Popover.jsx';
 import Segmented from './Segmented.jsx';
 
 const iconBtn =
-  'relative flex h-9 w-9 items-center justify-center rounded-lg border border-line-strong bg-panel-2 text-ink-muted transition-colors hover:border-accent/60 hover:text-accent-fg';
+  'relative flex h-10 w-10 items-center justify-center rounded-lg border border-line-strong bg-panel-2 text-ink-muted transition-colors hover:border-accent/60 hover:text-accent-fg';
 
 export function NotificationsMenu() {
   const { alerts, readSet, unreadCount, markRead, markUnread, markAllRead, selectCountry, meta } = useApp();
@@ -17,7 +17,7 @@ export function NotificationsMenu() {
 
   return (
     <Popover
-      panelClassName="w-[min(92vw,380px)]"
+      panelClassName="w-[min(92vw,25rem)]"
       trigger={({ open, toggle }) => (
         <button type="button" onClick={toggle} aria-haspopup="true" aria-expanded={open} aria-label={`Notifications, ${unreadCount} unread`} className={iconBtn}>
           <Bell className="h-4 w-4" aria-hidden="true" />
@@ -39,7 +39,7 @@ export function NotificationsMenu() {
               </button>
             )}
           </div>
-          <ul className="max-h-[360px] overflow-y-auto">
+          <ul className="max-h-[min(24rem,50svh)] overflow-y-auto">
             {shown.map((a) => (
               <AlertItem
                 key={a.id}
@@ -77,7 +77,7 @@ export function SettingsMenu() {
   const { theme, setTheme } = useApp();
   return (
     <Popover
-      panelClassName="w-[min(92vw,360px)]"
+      panelClassName="w-[min(92vw,24rem)]"
       trigger={({ open, toggle }) => (
         <button type="button" onClick={toggle} aria-haspopup="true" aria-expanded={open} aria-label="Settings" className={iconBtn}>
           <Settings className="h-4 w-4" aria-hidden="true" />

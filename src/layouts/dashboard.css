@@ -1,0 +1,108 @@
+/* Keep the dashboard, its controls and its charts on one responsive scale.
+   Leave print, the globe and the reader's minimum type size alone. */
+@media screen {
+  html:has(.dashboard-shell) {
+    font-size: clamp(100%, min(1.12vw, 2.18vh), 325%);
+  }
+}
+
+.dashboard-shell {
+  --editorial: #9d432b;
+  --display: Newsreader, Georgia, serif;
+  font: 430 1rem/1.55 Inter, Arial, sans-serif;
+  color: rgb(var(--ink));
+  background: rgb(var(--canvas));
+}
+.dark .dashboard-shell { --editorial: #eebe89; }
+.dashboard-width { max-width: 92rem; }
+.dashboard-shell .text-xs { font-size: .9rem; line-height: 1.45; }
+.dashboard-shell .text-sm { font-size: 1rem; line-height: 1.5; }
+.dashboard-shell :is(.text-\[10px\], .text-\[11px\]) { font-size: .8rem; line-height: 1.25; }
+.dashboard-shell :is(.rounded-lg, .rounded-xl, .rounded-md) { border-radius: .21rem; }
+.dashboard-shell :is(input, select, [role="radiogroup"]) { max-width: 100%; min-width: 0; }
+.dashboard-shell [role="radiogroup"] { flex-wrap: wrap; }
+.dashboard-shell table { font-variant-numeric: tabular-nums; }
+.dashboard-shell table thead { letter-spacing: .02em; }
+.dashboard-shell .healthscope-tooltip { font-size: .92rem; }
+.dashboard-shell .leaflet-control-attribution { font-size: .78rem; }
+
+.dashboard-header a[aria-label="HealthScope home"] span {
+  font-size: 1.48rem;
+  font-weight: 700;
+  letter-spacing: -.055em;
+}
+.dashboard-header a[aria-label="HealthScope home"] svg { color: var(--editorial); }
+.dashboard-header nav { scrollbar-width: none; }
+.dashboard-link {
+  color: rgb(var(--ink-muted));
+  border-bottom: 2px solid transparent;
+}
+.dashboard-link:hover, .dashboard-link[aria-current] {
+  color: var(--editorial);
+  border-bottom-color: currentColor;
+}
+.dashboard-link:focus-visible { outline-offset: -3px; }
+.dashboard-shell .dashboard-kicker {
+  display: flex;
+  align-items: center;
+  gap: .85em;
+  margin-bottom: .85rem;
+  color: var(--editorial);
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font: 650 .86rem/1.2 Inter, Arial, sans-serif;
+}
+.dashboard-kicker span { border-right: 1px solid; padding-right: .8em; }
+.dashboard-intro h1 {
+  font: 440 clamp(2.5rem, 5.1vw, 4.5rem)/1.03 var(--display);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.dashboard-intro h1 em { font-weight: 410; }
+.dashboard-intro h1::after { content: '.'; color: var(--editorial); }
+.dashboard-intro h1 + p { max-width: 66ch; font-size: 1.12rem; text-wrap: pretty; }
+.dashboard-card { min-width: 0; border-radius: .25rem; }
+.dashboard-shell .dashboard-subhead {
+  font: 500 1.72rem/1.12 var(--display);
+  letter-spacing: -.026em;
+  text-wrap: pretty;
+}
+.dashboard-shell .dashboard-value {
+  font: 445 3.1rem/1 var(--display);
+  letter-spacing: -.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: rgb(var(--accent-fg));
+}
+.dashboard-metric { container-type: inline-size; }
+.dashboard-metric .dashboard-value { font-size: clamp(2.1rem, 15cqi, 3.65rem); }
+.dashboard-metric h2 + span { font-size: .84rem; }
+.dashboard-shell .recharts-wrapper { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 767px) {
+  .dashboard-shell > div:first-of-type { text-align: left; }
+  .dashboard-header a[aria-label="HealthScope home"] span { font-size: 1.23rem; }
+  .dashboard-header nav { margin-inline: 0; }
+  .dashboard-header [role="listbox"] { max-height: 46svh; }
+  .dashboard-header nav ul { padding-inline: 0; }
+  .dashboard-link { padding: .6rem .5rem; }
+  .dashboard-shell main { padding-block: 1.3rem; }
+  .dashboard-intro h1 + p { font-size: 1.04rem; }
+  .dashboard-shell .dashboard-subhead { font-size: 1.55rem; }
+  .dashboard-header [aria-haspopup] + div {
+    right: 1rem;
+    position: fixed;
+    top: 3.15rem;
+    width: calc(100% - 2rem);
+    max-height: 65svh;
+    overflow: auto;
+  }
+}
+@media (max-width: 359px) {
+  .dashboard-header a[aria-label="HealthScope home"] { gap: .25rem; }
+  .dashboard-header a[aria-label="HealthScope home"] span { font-size: 1.12rem; }
+  .dashboard-header a[aria-label="HealthScope home"] svg { width: 1.55rem; }
+  .dashboard-intro button { padding-inline: .75rem; }
+}
+@media (max-height: 560px) {
+  .dashboard-header { position: relative; }
+}

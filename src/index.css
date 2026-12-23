@@ -143,9 +143,3 @@ body { font-feature-settings: 'cv11', 'ss01'; }
   .healthscope-print-only { display: block !important; }
 }
 .healthscope-print-only { display: none; }
-.dashboard-shell { background:rgb(var(--canvas)) }
-.dashboard-shell main .bg-panel,.dashboard-shell .surveillance .bg-white { background-color:rgb(var(--panel)); border-radius:5px; box-shadow:none }
-.dashboard-shell main table thead { letter-spacing:.035em }
-.dashboard-shell main table { font-variant-numeric:tabular-nums }
-.dashboard-shell header { backdrop-filter:blur(18px) }
-.dashboard-shell main h1 { font:470 clamp(2.2rem,3.5vw,3.6rem)/1.04 Newsreader,Georgia,serif; letter-spacing:-.035em }
